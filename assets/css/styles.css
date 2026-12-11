@@ -1431,3 +1431,36 @@ p {
     -webkit-appearance: checkbox;
   }
 }
+
+/* ---- Product images (added Dec 2026) ---- */
+.product-card .card-media {
+  display: block;
+  width: calc(100% + 48px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: -24px -24px 16px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.product-hero,
+.product-shot {
+  margin: 0 0 24px;
+}
+.product-hero img,
+.product-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.product-hero img { aspect-ratio: 16 / 9; object-fit: cover; }
+.product-shot { margin-top: 24px; }
+.product-shot figcaption {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--text-subtle);
+}
