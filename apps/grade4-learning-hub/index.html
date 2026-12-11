@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 4 Learning Hub | Texas TEKS 4-Subject Studio</title>
+  <meta name="description" content="Unified hands-on Grade 4 learning hub covering ELAR, Math, Science, and Texas Social Studies aligned to Texas TEKS. Independent educational tool, not affiliated with TEA.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <div class="brand-row">
+        <div class="brand-badge" aria-hidden="true">G4</div>
+        <div>
+          <h1 class="brand-title">Grade 4 Learning Hub</h1>
+          <p class="brand-sub">ELAR · Math · Science · Texas Social Studies (Texas TEKS)</p>
+        </div>
+      </div>
+      <div class="header-tools">
+        <button id="focusToggle" class="chip-btn" type="button" aria-pressed="false">Calm Focus</button>
+        <button id="themeToggle" class="chip-btn" type="button" aria-pressed="false">Dark Mode</button>
+        <button id="resetProgress" class="chip-btn" type="button">Reset Progress</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="subject-nav" role="tablist" aria-label="Grade 4 subjects">
+      <button class="subj-btn" role="tab" aria-selected="true" data-subject="home">Home Hub</button>
+      <button class="subj-btn" role="tab" aria-selected="false" data-subject="elar">ELAR</button>
+      <button class="subj-btn" role="tab" aria-selected="false" data-subject="math">Math</button>
+      <button class="subj-btn" role="tab" aria-selected="false" data-subject="science">Science</button>
+      <button class="subj-btn" role="tab" aria-selected="false" data-subject="social-studies">Social Studies</button>
+    </nav>
+
+    <!-- HOME DASHBOARD -->
+    <section class="view-section is-active" id="view-home">
+      <div class="hero-banner">
+        <h2>Welcome to Your Grade 4 Studio</h2>
+        <p>Pick any subject below for bite-sized, hands-on practice with instant feedback and Parent Helper notes. All progress saves automatically on this device.</p>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;margin-bottom:6px;">
+          <span>Overall Hub Progress</span>
+          <span id="overallCount">0 / 20 labs completed</span>
+        </div>
+        <div class="bar-outer"><div id="overallBar" class="bar-fill"></div></div>
+      </div>
+
+      <div class="dash-grid">
+        <article class="dash-card">
+          <span class="se-pill">19 TAC §110.6</span>
+          <h3>Grade 4 ELAR Studio</h3>
+          <p>Word Lab, Highlight-the-Clue Inference, Plot Mountain Rollercoaster, Author's Craft, and Sentence Mechanic.</p>
+          <div style="font-size:0.86rem;font-weight:800;" id="dash-elar-count">0 / 5 labs completed</div>
+          <div class="bar-outer"><div id="dash-elar-bar" class="bar-fill" style="background:var(--elar);"></div></div>
+          <button type="button" class="btn-primary" data-jump="elar">Open ELAR Studio</button>
+        </article>
+
+        <article class="dash-card">
+          <span class="se-pill">19 TAC §111.6</span>
+          <h3>Grade 4 Math Lab</h3>
+          <p>Hands-on place value, fractions, area &amp; perimeter, angles/protractors, and multi-step problem builders.</p>
+          <div style="font-size:0.86rem;font-weight:800;" id="dash-math-count">0 / 5 labs completed</div>
+          <div class="bar-outer"><div id="dash-math-bar" class="bar-fill" style="background:var(--math);"></div></div>
+          <button type="button" class="btn-primary" data-jump="math">Open Math Lab</button>
+        </article>
+
+        <article class="dash-card">
+          <span class="se-pill">19 TAC §112.6</span>
+          <h3>Grade 4 Science Lab</h3>
+          <p>Interactive circuits, matter &amp; mixtures, landforms, ecosystems, and Sun-Earth-Moon investigations.</p>
+          <div style="font-size:0.86rem;font-weight:800;" id="dash-science-count">0 / 5 labs completed</div>
+          <div class="bar-outer"><div id="dash-science-bar" class="bar-fill" style="background:var(--science);"></div></div>
+          <button type="button" class="btn-primary" data-jump="science">Open Science Lab</button>
+        </article>
+
+        <article class="dash-card">
+          <span class="se-pill">19 TAC §113.15</span>
+          <h3>Texas Social Studies Lab</h3>
+          <p>Interactive 4-Regions Texas SVG Map, First Texans Matcher, 6-Era Timeline, Cause &amp; Effect, and 3-Branch Gov.</p>
+          <div style="font-size:0.86rem;font-weight:800;" id="dash-social-studies-count">0 / 5 labs completed</div>
+          <div class="bar-outer"><div id="dash-social-studies-bar" class="bar-fill" style="background:var(--ss);"></div></div>
+          <button type="button" class="btn-primary" data-jump="social-studies">Open Social Studies Lab</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- SUBJECT MOUNT CONTAINERS -->
+    <section class="view-section" id="view-elar"></section>
+    <section class="view-section" id="view-math"></section>
+    <section class="view-section" id="view-science"></section>
+    <section class="view-section" id="view-social-studies"></section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p><strong>Standards Reference:</strong> Aligned to Texas Essential Knowledge and Skills (TEKS) for Grade 4: ELAR (19 TAC §110.6), Math (19 TAC §111.6), Science (19 TAC §112.6), and Social Studies (19 TAC §113.15, Adopted 2022), plus Lead4ward Grade 4 Academic Vocabulary. Independent educational tool; not affiliated with or endorsed by the Texas Education Agency (TEA) or Lead4ward.</p>
+      <p><strong>AI Disclosure:</strong> Built by Canon Logic Company LLC with AI-assisted educational design. Progress stays strictly on your device in browser local storage with zero accounts, ads, or student data collection.</p>
+    </div>
+  </footer>
+
+  <script src="./js/core.js" defer></script>
+  <script src="./js/elar.js" defer></script>
+  <script src="./js/math.js" defer></script>
+  <script src="./js/science.js" defer></script>
+  <script src="./js/social-studies.js" defer></script>
+</body>
+</html>
