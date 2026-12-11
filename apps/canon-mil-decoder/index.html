@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Canon MIL-DECODER v3.0 | Army NCO Advancement &amp; Personal Operations</title>
+<title>Canon MIL-DECODER v3.1 | Army NCO Advancement &amp; Personal Operations</title>
 <meta name="description" content="Personal, offline-first Army SGT to SSG advancement and NCO personal operations companion. Not affiliated with the DoD or U.S. Army.">
 <meta name="theme-color" content="#0B1424">
 <link rel="manifest" href="manifest.json">
@@ -20,7 +20,7 @@
 
 <header class="top">
   <div class="wrap">
-    <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><div>MIL-DECODER <span class="chip gold" style="font-size:.7rem;padding:0 7px">v3.0</span><small>NCO advancement + personal operations</small></div></div>
+    <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><div>MIL-DECODER <span class="chip gold" style="font-size:.7rem;padding:0 7px">v3.1</span><small>NCO advancement + personal operations</small></div></div>
     <div class="spacer"></div>
     <button class="btn sm sos" id="btnSupport" type="button" aria-label="Open support resources">&#9829; <span class="lbl">Support</span></button>
     <button class="btn sm" id="btnTheme" type="button" aria-label="Toggle light or dark mode">&#9680; <span class="lbl">Theme</span></button>
@@ -73,6 +73,7 @@
     <button role="tab" id="t-lead" aria-controls="tab-lead" aria-selected="false">Leadership</button>
     <button role="tab" id="t-perf" aria-controls="tab-perf" aria-selected="false">NCOER &amp; Bullets</button>
     <button role="tab" id="t-train" aria-controls="tab-train" aria-selected="false">Training</button>
+    <button role="tab" id="t-amedd" aria-controls="tab-amedd" aria-selected="false">AMEDD Pathway</button>
     <button role="tab" id="t-ready" aria-controls="tab-ready" aria-selected="false">Readiness</button>
   </div>
 </nav>
@@ -92,6 +93,8 @@
     </div>
     <div class="note warn" style="margin-top:10px"><b>Conditional hold:</b> workflows tied to actual assigned missions, recurring taskings, and completion requirements are not built in. Everything here is an adaptable framework until you confirm specifics with your leadership. <span class="lbl lbl-nlc">Needs Leadership Confirmation</span></div>
   </div>
+
+  <div class="card amquick" id="amQuick"></div>
 
   <h3 style="margin-top:16px">Morning Brief</h3>
   <div class="grid g2" id="queues"></div>
@@ -482,6 +485,21 @@
   </div>
 </section>
 
+<!-- 8. AMEDD PATHWAY -->
+<section class="tab" id="tab-amedd" role="tabpanel" aria-labelledby="t-amedd" hidden>
+  <h2>AMEDD Pathway: Enlisted to AMEDD Officer</h2>
+  <div class="tags"><span class="lbl lbl-v">Verified Program Requirement</span><span class="lbl lbl-pw">Proposed Workflow</span><span class="lbl lbl-nlc">Needs Official Recruiter or Education Center Confirmation</span></div>
+  <div class="note warn">Plan the route from your current credits to a competitive packet for IPAP (Physician Assistant, Fort Sam Houston, San Antonio) or AECP (BSN and Army Nurse Corps). Requirements below were checked against official Army pages on 11 Dec 2026 for the FY27 cycle. Prerequisites that vary by university or change with each year's MILPER message are marked for confirmation. Always confirm with an AMEDD recruiter, the AECP team, and your Education Center.</div>
+  <div class="card" id="amProgress"></div>
+  <div class="card" id="amProgram"></div>
+  <div class="card" id="amMatrix"></div>
+  <div class="card" id="amGpa"></div>
+  <div class="card" id="amPlan"></div>
+  <div class="card" id="amPacket"></div>
+  <div class="card" id="amNext"></div>
+  <div class="card" id="amSources"></div>
+</section>
+
 <!-- 7. TRAINING -->
 <section class="tab" id="tab-train" role="tabpanel" aria-labelledby="t-train" hidden>
   <h2>Training &amp; Certification Tracker</h2>
@@ -551,7 +569,7 @@
 
 <footer>
   <div class="wrap">
-    <p><b>Canon MIL-DECODER v3.0</b> by Canon Logic. Personal educational planning tool. Not affiliated with, endorsed by, or connected to the Department of Defense, the U.S. Army, IPPS-A, or HRC. It does not certify training, assume authority, or replace official systems. Not legal, financial, medical, or command advice. Labels show what is a Verified Regulation, an AI Recommendation, a Proposed Workflow, or Needs Leadership Confirmation; verify every publication on armypubs.army.mil before official action. AI-assisted build. All data stays in this browser. OPSEC: no classified, CUI, sensitive PII, or mission details. Support: dial 988 then press 1.</p>
+    <p><b>Canon MIL-DECODER v3.1</b> by Canon Logic. Personal educational planning tool. Not affiliated with, endorsed by, or connected to the Department of Defense, the U.S. Army, IPPS-A, or HRC. It does not certify training, assume authority, or replace official systems. Not legal, financial, medical, or command advice. Labels show what is a Verified Regulation, an AI Recommendation, a Proposed Workflow, or Needs Leadership Confirmation; verify every publication on armypubs.army.mil before official action. AI-assisted build. All data stays in this browser. OPSEC: no classified, CUI, sensitive PII, or mission details. Support: dial 988 then press 1.</p>
   </div>
 </footer>
 

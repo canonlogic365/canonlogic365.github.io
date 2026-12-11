@@ -1,4 +1,4 @@
-/* Canon MIL-DECODER v3.0: zero-build, offline-first, local-only. */
+/* Canon MIL-DECODER v3.1: zero-build, offline-first, local-only. */
 (function () {
 'use strict';
 var KEY = 'canon-mil-decoder-v1';
@@ -16,7 +16,7 @@ function toast(msg) { var t = document.createElement('div'); t.className = 'toas
 function monthsAgoISO(m) { var d = new Date(); d.setMonth(d.getMonth() - m); return dkey(d); }
 function defaults() {
   return {
-    v: 3, theme: 'dark', bannerCompact: false, bannerGone: false,
+    v: 4, theme: 'dark', bannerCompact: false, bannerGone: false,
     profile: { name: '', mos: '88M', dor: monthsAgoISO(18), pebd: monthsAgoISO(66), board: '', briefTime: '06:30', blc: true, alc: false, edited: false },
     day: dkey(), week: weekKey(),
     items: [
@@ -31,7 +31,7 @@ function defaults() {
     ppw: { wlevel: 0, aft: 400, aftPass: true, honor: 0, weeks: 0, dl: 0, hours: 0, degree: false, credMos: 0, credPd: 0, credPers: 0, dlpt: false, cutoff: 0, awards: {} },
     packet: {}, board: { log: [] }, bullets: [],
     edu: { clep: 0, dsst: 0, jst: 0, taCourses: 1, terms: 3, years: 1, taRate: 250, taCap: 4500, degree: false },
-    officer: { tab: 'ocs', checks: {} }, rankSel: 'E-6', checkins: []
+    officer: { tab: 'ocs', checks: {} }, rankSel: 'E-6', checkins: [], amedd: amDefaults()
   };
 }
 
@@ -175,7 +175,7 @@ function onBind(e) {
 }
 
 /* ---------- tabs ---------- */
-var TABS = ['home', 'admin', 'regs', 'promo', 'lead', 'perf', 'train', 'ready'];
+var TABS = ['home', 'admin', 'regs', 'promo', 'lead', 'perf', 'train', 'amedd', 'ready'];
 function showTab(id, push) {
   TABS.forEach(function (t) {
     var on = t === id, b = $('#t-' + t), s = $('#tab-' + t);
@@ -183,7 +183,7 @@ function showTab(id, push) {
     s.classList.toggle('on', on); s.hidden = !on;
   });
   if (push !== false) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
-  window.scrollTo(0, 0); renderDerived();
+  window.scrollTo(0, 0); renderDerived(); if (id === 'amedd') renderAmedd();
 }
 $('#tablist').addEventListener('click', function (e) { var b = e.target.closest('button[role=tab]'); if (b) showTab(b.id.slice(2)); });
 $('#tablist').addEventListener('keydown', function (e) {
@@ -873,9 +873,358 @@ function renderCheckins() {
 }
 $('#ciClear').addEventListener('click', function () { if (confirm('Delete all check-ins?')) { S.checkins = []; save(); $('#ciWins').value = ''; $('#ciAsk').value = ''; renderCheckins(); } });
 
+/*AMEDD*/
+/* ---------- AMEDD Pathway (enlisted to AMEDD officer: IPAP and AECP) ---------- */
+var AM_VERIFIED = '11 Dec 2026';
+LBL.vp = ['lbl-v', 'Verified Program Requirement'];
+LBL.nrc = ['lbl-nlc', 'Needs Official Recruiter or Education Center Confirmation'];
+var AM_A = [
+  ['eng1', 'English Composition I', 3], ['eng2', 'English Composition II', 3],
+  ['math', 'Basic math (developmental or intro level)', 3], ['sci', 'Basic science (survey or non-majors)', 4]
+];
+/* id, name, default SH, science GPA course, IPAP requirement note, AECP note, IPAP preset, AECP preset */
+var AM_B = [
+  ['ap1', 'Anatomy & Physiology I (with lab)', 4, 1, 'Counts as the 3 SH Human Anatomy requirement. If you take a combined A&P, ALL A&P courses must be combined.', 'Commonly required by BSN programs. School decides.', 1, 1],
+  ['ap2', 'Anatomy & Physiology II (with lab)', 4, 1, 'Counts as the 3 SH Human Physiology requirement.', 'Commonly required by BSN programs. School decides.', 1, 1],
+  ['chem1', 'General Chemistry I (with lab)', 4, 1, 'Required. Introduction to Chemistry will NOT count. Lab not required but highly recommended.', 'Often required. School decides.', 1, 1],
+  ['chem2', 'General Chemistry II (with lab)', 4, 1, 'Required: Gen Chem I AND II (or higher), two courses. 6 SH total.', 'Some schools need only one chemistry. School decides.', 1, 0],
+  ['micro', 'Microbiology (with lab)', 4, 1, 'Not a listed IPAP prerequisite. Check the official science course list to see if it counts toward science GPA.', 'Commonly required by BSN programs. School decides.', 0, 1],
+  ['stat', 'Statistics', 3, 0, 'Does NOT satisfy the IPAP College Algebra or higher requirement.', 'Commonly required by BSN programs. School decides.', 0, 1],
+  ['alg', 'College Algebra (or higher)', 3, 0, 'Required (3 SH). Statistics, intro or intermediate algebra will NOT count. CLEP and AP are authorized.', 'School decides.', 1, 0],
+  ['psy', 'Introductory Psychology', 3, 0, 'Required (3 SH). Introductory courses count.', 'Commonly required (psychology or human development). School decides.', 1, 1],
+  ['hum1', 'Humanities or social science I', 3, 0, 'Required (6 SH total): government, history, foreign language, art, social science, or religion.', 'School decides.', 1, 0],
+  ['hum2', 'Humanities or social science II', 3, 0, 'Required (6 SH total). See humanities list above.', 'School decides.', 1, 0],
+  ['mt', 'Medical Terminology', 3, 0, 'Required within 5 years (Spring 2023 and after). Can be taken on ATIS (search Basic Medical Technology). Set hours to 0 if it awards no semester hours.', 'Not listed on the AECP page.', 1, 0],
+  ['nut', 'Nutrition', 3, 0, 'Not a listed IPAP prerequisite.', 'Commonly required by BSN programs. School decides.', 0, 1],
+  ['hgd', 'Human Growth & Development (lifespan)', 3, 0, 'Not a listed IPAP prerequisite.', 'Commonly required by BSN programs. School decides.', 0, 1]
+];
+var AM_GR = [['', 'Grade'], ['A', 'A'], ['A-', 'A-'], ['B+', 'B+'], ['B', 'B'], ['B-', 'B-'], ['C+', 'C+'], ['C', 'C'], ['C-', 'C-'], ['D', 'D'], ['F', 'F']];
+var AM_PTS = { 'A': 4, 'A-': 3.7, 'B+': 3.3, 'B': 3, 'B-': 2.7, 'C+': 2.3, 'C': 2, 'C-': 1.7, 'D': 1, 'F': 0 };
+function amPreset(prog) {
+  var r = {}; AM_A.forEach(function (a) { r[a[0]] = { st: 'done' }; });
+  AM_B.forEach(function (c) { r[c[0]] = { st: (prog === 'aecp' ? c[7] : c[6]) ? 'plan' : 'none', g: '' }; });
+  return r;
+}
+function amNextMonth() { var d = new Date(); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); return dkey(d); }
+function amDefaults() {
+  return { view: 'ipap', start: 31, target: 60, mathCA: false, hrsA: {}, rows: amPreset('ipap'), shA: {}, gpa: { cum: '', cumHrs: 0, sci: '', sciHrs: 0 },
+    plan: { start: amNextMonth(), tpy: 3, sci: 1, light: 1, tuition: 250, shCap: 18 }, packet: {}, due: '' };
+}
+
+/* program comparison: [topic, IPAP cell, AECP cell]; cell = [text, [label keys]] */
+var AM_TOPICS = [
+  ['What you become', ['Physician Assistant training. Enlisted Soldiers are commissioned to 2LT before starting IPAP.', ['vp']], ['BSN, RN license, then commission as a 2LT in the Regular Army Army Nurse Corps (66H). Four-year Regular Army service obligation, then BOLC.', ['vp']]],
+  ['San Antonio and JBSA Fort Sam Houston', ['The class reports to Fort Sam Houston, TX. (The January 2028 class reports in December 2027.)', ['vp']],
+    ['You pick an accredited BSN school. While in school you are administratively assigned to a student detachment at Fort Sam Houston, with physical duty at the nursing school. BOLC is TDY at Fort Sam Houston. San Antonio area programs to research (not verified as AECP-eligible): UT Health San Antonio, UIW, UTSA. Check accreditation, program length, and tuition limit first.', ['vp', 'nrc']]],
+  ['Minimum college credit', ['60 semester hours (SH). 30 SH can be any classes or military training credit (such as JST). The other 30 SH must be specific courses taken in residence at an accredited school (online counts; Sophia Learning does not), letter grade C or better.', ['vp']],
+    ['No Army-wide 60 SH minimum or Army course list is published on the current AECP page. Each nursing school evaluates your transcripts and sets the prerequisites for an unconditional or conditional acceptance letter. Unconditional letters must state all prerequisites are complete.', ['vp', 'nrc']]],
+  ['Required courses', ['English 6 SH (3 SH composition; CLEP and AP authorized). Humanities 6 SH. Psychology 3 SH. Chemistry 6 SH (General Chemistry I and II or higher). Human Anatomy 3 SH. Human Physiology 3 SH. College Algebra or higher 3 SH (CLEP and AP authorized). Medical Terminology within 5 years. No waivers for these courses.', ['vp']],
+    ['Set by the nursing school you choose. Ask each school for a written prerequisite memo. The matrix on this tab marks commonly seen BSN prerequisites (A&P I and II with lab, microbiology, chemistry, statistics, psychology or human development, nutrition) as a starting guess only.', ['nrc']]],
+  ['How recent courses must be', ['Science courses accepted within 10 years of the start of IPAP (Spring 2018 and after); within 5 years recommended. Medical Terminology within 5 years (Spring 2023 and after).', ['vp']],
+    ['Recency rules vary by school. A science GPA of 3.5 or higher in the last 5 years may support a GPA waiver.', ['vp', 'nrc']]],
+  ['GPA', ['Cumulative GPA 2.5 minimum and science GPA 3.0 minimum. No waiver. No grade replacement for FY27. GPA must be met by 1 Mar 2027; coursework after that date does not count toward GPA.', ['vp']],
+    ['Minimum 3.0 from all college-level transcripts (waiverable). Science GPA of 3.5 or higher in the last 5 years may support a waiver.', ['vp']]],
+  ['GT score', ['110 or higher. No waiver.', ['vp']], ['110 or higher. Non-waiverable.', ['vp']]],
+  ['Tests', ['SAT within 5 years (no FY27 minimum, but the board preferences higher scores; Army code 3994; last FY27 date 6 Mar 2027). PA-CAT by 1 Mar 2027 (no minimum, scores are preferenced). Current Basic Life Support card (MEDCoE).', ['vp']],
+    ['No Army entrance exam is listed on the AECP page. Your nursing school may require its own admission test.', ['vp', 'nrc']]],
+  ['Eligibility and experience', ['At least 40 hours of shadowing a PA (USAREC Form 601-37.11, no expiration date, more recommended). Conditional release (PAR in IPPS-A) approved before the deadline. Under age 42 at commissioning (MEDCoE). Enlisted must have 36 months service remaining after projected graduation (MILPER 26-232). Time in service and age waivers exist: see MILPER 26-311.', ['vp', 'nrc']],
+    ['E-4 or above and MOS qualified. BLC complete by 1 Jun 2027 (non-waiverable). Regular Army Soldiers need an initiated PAR in IPPS-A. 4 to 12 years time in service and age 37.5 or younger at the board (waiverable). Secret clearance or higher. Approved commissioning physical.', ['vp']]],
+  ['FY27 timeline', ['Application window 1 Oct 2026 to 1 Mar 2027 (Army packet AND the University of Nebraska UNICAS application). Board 7 to 11 Jun 2027. Results July 2027. Classes start Jan, Apr, Aug 2028. FY28 dates: not published yet.', ['vp', 'nrc']],
+    ['Packet deadline 1 Jun 2027. Selection board 13 to 16 Sep 2027. School start window May to Sep 2028. FY28 dates: not published yet.', ['vp', 'nrc']]],
+  ['If courses are still pending', ['Academic Delay: you may apply with up to 3 prerequisite classes pending, and must finish them by 1 Oct 2027. Not available to National Guard or ROTC applicants.', ['vp']],
+    ['A conditional acceptance letter must clearly list the remaining conditions. Unconditional letters need all prerequisites complete.', ['vp']]],
+  ['How to submit', ['Digital packet emailed to the USAREC IPAP mailbox on the official page, plus the UNICAS application and official transcripts (and JST) from ALL schools sent to the University of Nebraska processing center.', ['vp']],
+    ['Submit directly to the AECP management team (address on the official AECP page). Packets are no longer submitted through an AMEDD recruiter.', ['vp']]],
+  ['Pay and school terms', ['Verify pay and obligations in the current MILPER and with an AMEDD recruiter.', ['nrc']],
+    ['Full pay and benefits in your current grade, promotion eligibility, $1,000 per academic year book stipend. Acceptance letter must show tuition of $15k per year or less and NCLEX pass rates for the last 3 years.', ['vp']]]
+];
+var AM_LINKS = {
+  ipap: [['Army PA / IPAP page (recruiting.army.mil)', 'https://recruiting.army.mil/armypa/'], ['MEDCoE IPAP page', 'https://medcoe.army.mil/ipap/'], ['IPAP UNICAS application (University of Nebraska)', 'https://ipap.liaisoncas.com'], ['AR 601-20 (dated 2009, background only; use the current MILPER)', 'https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/r601_20.pdf'], ['IPAP selection results MILPER 26-232', 'https://www.armyng.com/milper/26-232']],
+  aecp: [['AECP page (recruiting.army.mil)', 'https://recruiting.army.mil/aecp/'], ['ACEN nursing accreditation lookup', 'https://www.acenursing.org/'], ['CCNE accredited programs', 'https://www.aacnnursing.org/CCNE']]
+};
+var AM_SOURCES = [
+  ['IPAP FY27 requirements', 'https://recruiting.army.mil/armypa/', 'Page text updated for FY27 (documents dated after 25 Aug 2026).'],
+  ['IPAP prospective students (MEDCoE)', 'https://medcoe.army.mil/ipap-prospective-student-students/', 'Age, BLS, and 60 SH statements.'],
+  ['AECP FY27 requirements', 'https://recruiting.army.mil/aecp/', 'Dates, non-waiverable and waiverable requirements, packet contents.'],
+  ['AECP FY25 guidelines (expired text, background only)', 'https://recruiting.army.mil/Portals/15/USAREC%20Guidelines%20FY25%20Army%20Enlisted%20Commissioning%20Program%20%28AECP%29.pdf', 'Nursing school sets prerequisites; accreditation, 24 month program, 100 mile MTF rule. Confirm current.'],
+  ['ArmyIgnitED portal', 'https://armyignited.cce.af.mil/', 'TA and CA requests.'],
+  ['TA basics: $4,500, 18 SH, $250 per SH (Education Services brochure, Feb 2026)', 'https://home.army.mil/riley/9817/7248/7020/Ed_Services_Brochure_17FEB26.pdf', 'Matches the Sep 2026 installation TA checklist.'],
+  ['TA checklist (Sep 2026)', 'https://home.army.mil/hood/5017/9424/3858/TA_CHECKLIST_SEP_26.pdf', 'Limits, GPA, and recoupment for D or F.'],
+  ['Army TA increase announcement (Dec 2024)', 'https://www.army.mil/article/281853/army_approves_tuition_assistance_increase_adjusts_credentialing_program', 'Cap increased from $4,000 and 16 SH.'],
+  ['Joint Services Transcript (JST)', 'https://jst.doded.mil/', 'Request official JST sent to your school.'],
+  ['CLEP military benefits', 'https://clep.collegeboard.org/clep-military-benefits', 'Funding eligibility and school credit policy search.']
+];
+/* packet: id, text, programs, labels, task (Daily Hub), cat */
+var AM_PACKET = [
+  ['sgpa', 'Science GPA well above the minimum (IPAP needs 3.0; AECP waiver case is 3.5 or higher in the last 5 years)', 'Both', ['vp'], 'AMEDD: protect science GPA (study plan for lab science course)', 'train'],
+  ['shadow', 'Clinical shadowing: at least 40 hours with a PA (IPAP). Get actual hours stated by the recommender. More is recommended.', 'IPAP', ['vp'], 'AMEDD: line up 40+ hours of PA shadowing (USAREC Form 601-37.11)', 'train'],
+  ['vol', 'Volunteer or clinical exposure hours (hospital, clinic, EMS, CLS) with a supervisor who can write about them', 'Both', ['ai'], 'AMEDD: start documented clinical or volunteer hours', 'train'],
+  ['sat', 'SAT taken, official score sent with code 3994 (IPAP). Board preferences higher scores.', 'IPAP', ['vp'], 'AMEDD: book SAT date (send scores to code 3994)', 'train'],
+  ['pacat', 'PA-CAT taken by the application deadline (IPAP). No minimum, scores are preferenced.', 'IPAP', ['vp'], 'AMEDD: register for the PA-CAT before the deadline', 'train'],
+  ['gt', 'GT score of 110 or higher confirmed on your record (non-waiverable for both programs)', 'Both', ['vp'], 'AMEDD: confirm GT score 110+ on my record brief', 'clarify'],
+  ['aft', 'Current passing Army Fitness Test scorecard with body composition (WHtR) documentation if required', 'Both', ['vp'], 'AMEDD: schedule record AFT and confirm scorecard is current', 'admin'],
+  ['ncoer', 'Strong NCOERs and a clean record (use the NCOER and Bullets tab to build measurable impact)', 'Both', ['pw'], 'AMEDD: update accomplishments log for packet bullets', 'admin'],
+  ['lor', 'Letters of recommendation (commander, first-line supervisor, and a PA or nurse leader). One page recommended for IPAP.', 'Both', ['vp'], 'AMEDD: ask recommenders for packet letters (give them 4+ weeks)', 'admin'],
+  ['loi', 'Personal statement or letter of intent (one page recommended). Say why PA or nursing, and what you did to prepare.', 'Both', ['vp'], 'AMEDD: draft one page letter of intent', 'admin'],
+  ['edp', 'Education Center degree plan or Evaluated Degree Plan, JST reviewed, TA requests set', 'Both', ['pw'], 'AMEDD: Education Center visit, JST and degree plan review', 'admin'],
+  ['trans', 'Official transcripts from ALL schools (and JST for IPAP) sent to the processing center', 'Both', ['vp'], 'AMEDD: order official transcripts and JST for packet', 'admin'],
+  ['par', 'Conditional release or branch release started (PAR in IPPS-A)', 'Both', ['vp', 'nrc'], 'AMEDD: ask S1 or career manager about PAR in IPPS-A', 'clarify'],
+  ['phys', 'Commissioning physical scheduled (documents must be dated within 12 months of the board for IPAP)', 'Both', ['vp'], 'AMEDD: ask clinic about commissioning physical timeline', 'admin'],
+  ['bls', 'Current Basic Life Support card (IPAP)', 'IPAP', ['vp'], 'AMEDD: renew or get a current BLS card', 'train'],
+  ['rec', 'Contact made with an AMEDD recruiter (IPAP) or the AECP management team (AECP)', 'Both', ['vp'], 'AMEDD: contact AMEDD recruiter or AECP team to confirm current requirements', 'clarify']
+];
+var AM_NEXT = [
+  ['Schedule Education Center visit: JST and degree plan review', 'AMEDD: schedule Education Center JST and degree plan review', 'admin', ['pw']],
+  ['Verify A&P I with lab enrollment through ArmyIgnitED', 'AMEDD: verify A&P I with lab enrollment through ArmyIgnitED', 'admin', ['pw']],
+  ['Contact an AMEDD recruiter or the AECP team to confirm this cycle', 'AMEDD: contact AMEDD recruiter or AECP team to confirm requirements', 'clarify', ['vp']],
+  ['Ask San Antonio area nursing schools for a written prerequisite memo', 'AMEDD: request written prerequisite memo from BSN schools', 'admin', ['nrc']],
+  ['Ask the school if lab sciences transfer before you enroll', 'AMEDD: confirm lab science transfer rules with receiving school', 'clarify', ['nrc']],
+  ['Request official JST sent to your target school', 'AMEDD: request official JST sent to school', 'admin', ['pw']],
+  ['Block weekly science study hours', 'AMEDD: weekly study block for lab science course', 'train', ['ai']]
+];
+
+/* ---------- calculations ---------- */
+function amRow(id) { var r = S.amedd.rows[id]; if (!r) { r = S.amedd.rows[id] = { st: 'none', g: '' }; } return r; }
+function amSH(c) { var o = S.amedd.shA[c[0]]; return o === undefined || o === '' || o === null ? c[2] : Math.max(0, +o || 0); }
+function amSHA(a) { var o = S.amedd.hrsA[a[0]]; return o === undefined || o === '' || o === null ? a[2] : Math.max(0, +o || 0); }
+function amCalc() {
+  var A = S.amedd, aHrs = 0, doneB = 0, planB = 0, sciPts = 0, sciHrs = 0, cumPts = 0, cumHrs = 0, bad = [];
+  AM_A.forEach(function (a) { if (amRow(a[0]).st === 'done') aHrs += amSHA(a); });
+  AM_B.forEach(function (c) {
+    var r = amRow(c[0]), sh = amSH(c), on = r.st === 'done' || r.st === 'plan';
+    if (r.st === 'done') doneB += sh; if (r.st === 'plan') planB += sh;
+    if (on && r.g && AM_PTS[r.g] !== undefined && sh > 0) {
+      cumPts += AM_PTS[r.g] * sh; cumHrs += sh; if (c[3]) { sciPts += AM_PTS[r.g] * sh; sciHrs += sh; }
+      if (/^(C-|D|F)$/.test(r.g)) bad.push(c[1] + ' (' + r.g + ')');
+    }
+  });
+  var start = Math.max(0, +A.start || 0), target = Math.max(1, +A.target || 60);
+  var lpd = Math.max(0, start - aHrs);
+  var completed = start + doneB, gap = Math.max(0, target - completed), flex = Math.max(0, gap - planB);
+  var g = A.gpa, cg = parseFloat(g.cum), ch = Math.max(0, +g.cumHrs || 0), sg = parseFloat(g.sci), sh0 = Math.max(0, +g.sciHrs || 0);
+  var cumProj = null, sciProj = null;
+  var cN = (isNaN(cg) ? 0 : cg * ch) + cumPts, cD = (isNaN(cg) ? 0 : ch) + cumHrs; if (cD > 0 && (!isNaN(cg) || cumHrs > 0)) cumProj = cN / cD;
+  var sN = (isNaN(sg) ? 0 : sg * sh0) + sciPts, sD = (isNaN(sg) ? 0 : sh0) + sciHrs; if (sD > 0 && (!isNaN(sg) || sciHrs > 0)) sciProj = sN / sD;
+  return { aHrs: aHrs, lpd: lpd, doneB: doneB, planB: planB, start: start, target: target, completed: completed, gap: gap, flex: flex, planned: Math.min(target, completed + planB), cum: cumProj, sci: sciProj, bad: bad, haveGrades: cumHrs > 0 };
+}
+function amIpapReqs() {
+  var st = function (id) { return amRow(id).st; };
+  var q = function (ids) { var all = ids.every(function (i) { return st(i) === 'done'; }), some = ids.every(function (i) { return st(i) === 'done' || st(i) === 'plan'; }); return all ? 'done' : some ? 'plan' : 'open'; };
+  var alg = S.amedd.mathCA ? 'done' : q(['alg']);
+  return [
+    ['English 6 SH (3 SH composition)', q(['eng1', 'eng2'])], ['Humanities 6 SH', q(['hum1', 'hum2'])], ['Psychology 3 SH', q(['psy'])],
+    ['Chemistry 6 SH (Gen Chem I and II)', q(['chem1', 'chem2'])], ['Human Anatomy 3 SH', q(['ap1'])], ['Human Physiology 3 SH', q(['ap2'])],
+    ['College Algebra or higher 3 SH', alg], ['Medical Terminology (within 5 years)', q(['mt'])]
+  ];
+}
+function amAecpTypical() { var ids = AM_B.filter(function (c) { return c[7]; }); var done = ids.filter(function (c) { return amRow(c[0]).st === 'done'; }).length; return [done, ids.length]; }
+function amPlan() {
+  var P = S.amedd.plan, rate = +S.edu.taRate || 250, cap = +S.edu.taCap || 4500, shCap = Math.max(1, +P.shCap || 18), tuit = Math.max(0, +P.tuition || 0);
+  var sciQ = [], lightQ = [];
+  ['ap1', 'ap2', 'chem1', 'chem2', 'micro'].forEach(function (id) { var c = AM_B.filter(function (x) { return x[0] === id; })[0]; if (amRow(id).st === 'plan') sciQ.push(c); });
+  ['alg', 'psy', 'hum1', 'hum2', 'mt', 'stat', 'nut', 'hgd'].forEach(function (id) { var c = AM_B.filter(function (x) { return x[0] === id; })[0]; if (amRow(id).st === 'plan') lightQ.push(c); });
+  var tpy = [2, 3, 4].indexOf(+P.tpy) >= 0 ? +P.tpy : 3, mo = 12 / tpy, sp = clamp(+P.sci || 1, 0, 2), lp = clamp(+P.light || 1, 0, 3);
+  var startD = parseISO(P.start) || parseISO(amNextMonth()), terms = [], used = {}, n = 0;
+  while ((sciQ.length || lightQ.length) && n < 14) {
+    n++;
+    var take = [], i;
+    for (i = 0; i < sp && sciQ.length; i++) take.push(sciQ.shift());
+    for (i = 0; i < lp && lightQ.length; i++) take.push(lightQ.shift());
+    if (!take.length) { if (sciQ.length) take.push(sciQ.shift()); else if (lightQ.length) take.push(lightQ.shift()); }
+    var d = addMonths(startD, (n - 1) * mo), fy = d.getFullYear() + (d.getMonth() >= 9 ? 1 : 0);
+    var sh = take.reduce(function (a, c) { return a + amSH(c); }, 0), u = used[fy] || (used[fy] = { sh: 0, usd: 0 });
+    var elig = Math.min(sh, Math.max(0, shCap - u.sh)), perSh = Math.min(tuit, rate), covered = Math.min(elig * perSh, Math.max(0, cap - u.usd));
+    u.sh += elig; u.usd += covered;
+    terms.push({ n: n, d: d, end: addMonths(d, mo), fy: fy, courses: take, sh: sh, cost: sh * tuit, covered: covered, oop: Math.max(0, sh * tuit - covered), sci: take.filter(function (c) { return c[3]; }).length });
+  }
+  return { terms: terms, rate: rate, cap: cap, shCap: shCap, mo: mo };
+}
+
+/* ---------- rendering ---------- */
+function amLbls(keys) { return keys.map(tag).join(''); }
+function amUrl(u) { return esc(u); }
+function amChipFor(s) { return s === 'done' ? '<span class="chip ok">Complete</span>' : s === 'plan' ? '<span class="chip gold">Planned</span>' : '<span class="chip bad">Open</span>'; }
+function amFmtGpa(v) { return v === null ? '--' : v.toFixed(2); }
+function amNum(id, label, val, extra) { return '<label class="f">' + label + '<input type="number" inputmode="decimal" data-aid="' + id + '" value="' + esc(val) + '" ' + (extra || '') + '></label>'; }
+
+function renderAmProgress(c) {
+  var A = S.amedd, pctD = Math.min(100, c.completed / c.target * 100), pctP = Math.min(100, c.planned / c.target * 100);
+  var ip = amIpapReqs(), ipDone = ip.filter(function (x) { return x[1] === 'done'; }).length, ae = amAecpTypical();
+  $('#amProgress').innerHTML = '<div class="row sb"><h3>31 to 60 Credit Progress Tracker</h3><span class="chip gold">' + c.completed + ' of ' + c.target + ' credits</span></div>' +
+    '<div class="tags">' + amLbls(['pw']) + '</div>' +
+    '<div class="grid g3" style="margin-top:8px">' +
+    amNum('start', 'Credits completed today (editable)', A.start, 'min="0" max="200" data-am="start"') + amNum('target', 'Credit target (60 for IPAP)', A.target, 'min="1" max="200" data-am="target"') +
+    '<div class="kpi"><b>' + c.gap + '</b><span>credits still needed to reach ' + c.target + '</span></div></div>' +
+    '<div class="bar two" style="margin-top:10px" role="img" aria-label="' + c.completed + ' completed, ' + c.planned + ' including planned, of ' + c.target + ' credits"><i class="pl" style="width:' + pctP + '%"></i><i class="dn" style="width:' + pctD + '%"></i></div>' +
+    '<p class="tiny mut">Solid bar: completed. Light bar: completed plus planned courses.</p>' +
+    '<div class="grid g3" style="margin-top:8px">' +
+    '<div class="kpi"><b>' + c.doneB + '</b><span>new credits finished from the matrix</span></div>' +
+    '<div class="kpi"><b>' + c.planB + '</b><span>credits planned in the matrix</span></div>' +
+    '<div class="kpi"><b>' + c.flex + '</b><span>credits still unplanned (electives, JST, or any approved coursework)</span></div></div>' +
+    '<div class="row" style="margin-top:8px"><span class="chip ' + (ipDone === ip.length ? 'ok' : 'gold') + '">IPAP required courses: ' + ipDone + ' of ' + ip.length + ' complete</span><span class="chip">Typical BSN prerequisites: ' + ae[0] + ' of ' + ae[1] + ' complete (school decides)</span></div>';
+}
+function amCell(c) { return '<div class="amcell"><div class="tags">' + amLbls(c[1]) + '</div><p class="small">' + esc(c[0]) + '</p></div>'; }
+function renderAmProgram() {
+  var v = S.amedd.view, mk = function (k, t) { return '<button type="button" class="btn sm' + (v === k ? ' gold' : '') + '" data-amview="' + k + '" aria-pressed="' + (v === k) + '">' + t + '</button>'; };
+  var h = '<div class="row sb"><h3>Program Switcher: IPAP vs AECP</h3></div>' +
+    '<div class="row" role="group" aria-label="Choose program view">' + mk('ipap', 'IPAP (PA, Fort Sam Houston)') + mk('aecp', 'AECP (Nursing / BSN)') + mk('both', 'Compare side by side') + '</div>' +
+    '<p class="small mut" style="margin-top:8px">Checked against official Army pages on ' + AM_VERIFIED + ' (FY27 cycle). Dates and numbers change every year: confirm with an AMEDD recruiter, the AECP team, or your Education Center before you rely on them.</p>';
+  if (v === 'ipap' || v === 'aecp') {
+    var i = v === 'ipap' ? 1 : 2;
+    h += '<div class="amtopics">' + AM_TOPICS.map(function (t) { return '<div class="amtopic"><h4>' + esc(t[0]) + '</h4>' + amCell(t[i]) + '</div>'; }).join('') + '</div>';
+    h += '<h4 style="margin-top:12px">Official links</h4><ul class="list">' + AM_LINKS[v].map(function (l) { return '<li class="item"><span class="t"><a href="' + amUrl(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a></span></li>'; }).join('') + '</ul>';
+  } else {
+    h += '<div class="amtopics">' + AM_TOPICS.map(function (t) { return '<div class="amtopic"><h4>' + esc(t[0]) + '</h4><div class="grid g2"><div><b class="small">IPAP</b>' + amCell(t[1]) + '</div><div><b class="small">AECP</b>' + amCell(t[2]) + '</div></div></div>'; }).join('') + '</div>';
+  }
+  $('#amProgram').innerHTML = h;
+}
+function amRowHtml(c, isA) {
+  var r = amRow(c[0]), sh = isA ? amSHA(c) : amSH(c), id = c[0];
+  var sel = isA ? '<select data-aid="st-' + id + '" data-amst="' + id + '" aria-label="Status for ' + esc(c[1]) + '"><option value="done"' + (r.st === 'done' ? ' selected' : '') + '>Completed</option><option value="none"' + (r.st !== 'done' ? ' selected' : '') + '>Not completed</option></select>'
+    : '<select data-aid="st-' + id + '" data-amst="' + id + '" aria-label="Status for ' + esc(c[1]) + '"><option value="none"' + (r.st === 'none' ? ' selected' : '') + '>Not planned</option><option value="plan"' + (r.st === 'plan' ? ' selected' : '') + '>Planned</option><option value="done"' + (r.st === 'done' ? ' selected' : '') + '>Completed</option></select>';
+  var gr = isA ? '' : '<select data-aid="g-' + id + '" data-amg="' + id + '" aria-label="Grade or target grade for ' + esc(c[1]) + '">' + AM_GR.map(function (g) { return '<option value="' + g[0] + '"' + (r.g === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select>';
+  var note = isA ? (id === 'math' ? 'IPAP needs College Algebra or higher. Statistics, intro or intermediate algebra will NOT count.' : id === 'sci' ? 'Survey science usually does not meet A&P or Chemistry requirements. Introduction to Chemistry will NOT count for IPAP.' : 'Included in your starting credits.') : (S.amedd.view === 'aecp' ? c[5] : c[4]);
+  return '<div class="amc' + (r.st === 'done' ? ' fin' : '') + '"><div class="amn"><b>' + esc(c[1]) + '</b>' + (!isA && c[3] ? ' <span class="chip teal" style="font-size:.7rem;padding:0 7px">Science GPA</span>' : '') + '<div class="tiny mut">' + esc(note) + '</div></div>' +
+    '<label class="amh">SH<input type="number" min="0" max="12" inputmode="numeric" data-aid="sh-' + id + '" data-amsh="' + id + (isA ? '" data-a="1' : '') + '" value="' + sh + '" aria-label="Credit hours for ' + esc(c[1]) + '"></label>' + sel + gr + '</div>';
+}
+function renderAmMatrix(c) {
+  var A = S.amedd, ip = amIpapReqs();
+  var h = '<div class="row sb"><h3>Prerequisite Matrix</h3><span class="chip">' + c.completed + ' completed, ' + c.planned + ' with planned</span></div><div class="tags">' + amLbls(['vp', 'nrc']) + '</div>' +
+    '<p class="small mut">Set each course to Planned or Completed, pick a grade (actual, or the grade you are aiming for), and your totals recalculate. Use the preset buttons to start from a program, then adjust. Hours default to the lab version of each course.</p>' +
+    '<div class="row"><button class="btn sm" type="button" data-ampreset="ipap">Preset: IPAP prerequisites</button><button class="btn sm" type="button" data-ampreset="aecp">Preset: typical BSN prerequisites</button></div>' +
+    '<h4 style="margin-top:12px">Completed Gen-Ed (already inside your ' + c.start + ' starting credits)</h4>' +
+    '<div class="amlist">' + AM_A.map(function (a) { return amRowHtml(a, true); }).join('') +
+    '<div class="amc fin"><div class="amn"><b>Leadership, professional development, and other credits</b><div class="tiny mut">Balance of your starting credits (' + c.start + ' minus the rows above). Includes JST or ACE credit if that is how you earned them. JST credit only counts toward the 30 flexible IPAP hours, not the 30 required in-residence hours.</div></div><span class="chip">' + c.lpd + ' SH</span></div></div>' +
+    '<label class="f" style="flex-direction:row;align-items:center;gap:10px;min-height:44px;margin-top:8px"><input type="checkbox" data-aid="mathCA" data-ammath="1"' + (A.mathCA ? ' checked' : '') + '> My completed math is College Algebra or higher (with C or better)</label>' +
+    '<h4 style="margin-top:12px">Remaining Required Science and Core Prerequisites</h4>' +
+    '<div class="amlist">' + AM_B.map(function (b) { return amRowHtml(b, false); }).join('') + '</div>' +
+    '<h4 style="margin-top:12px">IPAP required course check</h4><div class="amreq">' + ip.map(function (x) { return '<div class="item"><span class="t">' + esc(x[0]) + '</span>' + amChipFor(x[1]) + '</div>'; }).join('') + '</div>' +
+    '<p class="tiny mut">IPAP rule: letter grade C or better (C- or lower does not count), no waiver for these courses, and courses on the mandatory list must be taken in residence at an accredited school (online counts). <a href="https://recruiting.army.mil/armypa/" target="_blank" rel="noopener">Official IPAP page</a></p>';
+  $('#amMatrix').innerHTML = h;
+}
+function renderAmGpa(c) {
+  var g = S.amedd.gpa, chip = function (v, min, name, src) { if (v === null) return '<span class="chip">' + name + ': enter grades</span>'; return '<span class="chip ' + (v >= min ? 'ok' : 'bad') + '">' + name + ' ' + v.toFixed(2) + (v >= min ? ' meets ' : ' below ') + min.toFixed(1) + ' (' + src + ')</span>'; };
+  $('#amGpa').innerHTML = '<div class="row sb"><h3>Grade and GPA Estimator</h3></div><div class="tags">' + amLbls(['vp', 'ai']) + '</div>' +
+    '<p class="small mut">Science GPA makes or breaks an AMEDD board. Enter your current numbers (optional) and the grades above. This is an estimate: the University of Nebraska calculates the official IPAP GPA, and the nursing school calculates the AECP GPA.</p>' +
+    '<div class="grid g2">' + amNum('gcum', 'Current cumulative GPA (all colleges)', g.cum, 'step="0.01" min="0" max="4"') + amNum('gcumHrs', 'Graded credit hours behind that GPA', g.cumHrs, 'min="0" max="200"') +
+    amNum('gsci', 'Current science GPA (last 10 years)', g.sci, 'step="0.01" min="0" max="4"') + amNum('gsciHrs', 'Science credit hours behind that GPA', g.sciHrs, 'min="0" max="200"') + '</div>' +
+    '<div class="grid g3" style="margin-top:10px"><div class="kpi"><b>' + amFmtGpa(c.cum) + '</b><span>projected cumulative GPA</span></div><div class="kpi"><b>' + amFmtGpa(c.sci) + '</b><span>projected science GPA</span></div><div class="kpi"><b>' + (c.haveGrades ? 'Live' : 'Waiting') + '</b><span>' + (c.haveGrades ? 'includes your matrix grades' : 'pick grades in the matrix') + '</span></div></div>' +
+    '<div class="row" style="margin-top:8px">' + chip(c.cum, 2.5, 'IPAP cumulative', 'IPAP min') + chip(c.sci, 3.0, 'IPAP science', 'IPAP min') + chip(c.cum, 3.0, 'AECP cumulative', 'AECP min, waiverable') + '</div>' +
+    (c.bad.length ? '<div class="note warn" style="margin-top:8px"><b>Grade warning:</b> ' + esc(c.bad.join(', ')) + '. For IPAP, C- or lower does not count toward the required courses. A D or F on a TA course is recouped (you repay the tuition).</div>' : '');
+}
+function amFmtD(d) { return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); }
+function renderAmPlan() {
+  var P = S.amedd.plan, pl = amPlan(), A = S.amedd, T = pl.terms, rate = pl.rate;
+  var opt = function (v, cur, lab) { return '<option value="' + v + '"' + (+cur === v ? ' selected' : '') + '>' + lab + '</option>'; };
+  var rows = T.length ? T.map(function (t) {
+    return '<div class="amc"><div class="amn"><b>Term ' + t.n + ': ' + amFmtD(t.d) + ' (FY' + String(t.fy).slice(2) + ')</b><div class="tiny mut">' + t.courses.map(function (c) { return esc(c[1]); }).join(' + ') + '</div></div><span class="chip">' + t.sh + ' SH</span><span class="chip ok">TA ~$' + Math.round(t.covered).toLocaleString() + '</span>' + (t.oop > 0 ? '<span class="chip bad">You ~$' + Math.round(t.oop).toLocaleString() + '</span>' : '') + (t.sci > 1 ? '<span class="chip gold">2 lab sciences</span>' : '') + '</div>';
+  }).join('') : '<p class="small mut">Mark courses as Planned in the matrix to build a term-by-term plan.</p>';
+  var last = T.length ? T[T.length - 1] : null, mar1 = new Date(2027, 2, 1), oct1 = new Date(2027, 9, 1), pending = T.filter(function (t) { return t.end > mar1; }).reduce(function (a, t) { return a + t.courses.length; }, 0);
+  var msg = '';
+  if (last) {
+    if (last.end <= mar1) msg = '<span class="chip ok">Estimated finish ' + amFmtD(last.end) + ': before the FY27 IPAP deadline (1 Mar 2027)</span>';
+    else if (pending <= 3 && last.end <= oct1) msg = '<span class="chip gold">Estimated finish ' + amFmtD(last.end) + ': FY27 IPAP only through Academic Delay (3 or fewer classes pending, done by 1 Oct 2027). Coursework after 1 Mar 2027 does not count toward GPA.</span>';
+    else msg = '<span class="chip bad">Estimated finish ' + amFmtD(last.end) + ': plan for the next cycle (FY28 dates not published yet)</span>';
+  }
+  var totTA = T.reduce(function (a, t) { return a + t.covered; }, 0), totOop = T.reduce(function (a, t) { return a + t.oop; }, 0);
+  $('#amPlan').innerHTML = '<div class="row sb"><h3>Semester Sequencing and ArmyIgnitED TA Planner</h3></div><div class="tags">' + amLbls(['pw', 'vp', 'nrc']) + '</div>' +
+    '<p class="small mut">Pairs one lab science with one lighter course per term so science GPA stays protected, then estimates TA by fiscal year (1 Oct to 30 Sep). TA is $' + rate + ' per SH, up to $' + pl.cap.toLocaleString() + ' and ' + pl.shCap + ' SH per FY, tuition only (no fees), no rollover. Verified in Army Education Services material (Feb and Sep 2026); confirm the current FY limits with your Education Center.</p>' +
+    '<div class="grid g3">' + '<label class="f">First term starts<input type="date" data-aid="pstart" data-amp="start" value="' + esc(P.start) + '"></label>' +
+    '<label class="f">Terms per year<select data-aid="ptpy" data-amp="tpy">' + opt(2, P.tpy, '2 (semesters)') + opt(3, P.tpy, '3 (fall, spring, summer)') + opt(4, P.tpy, '4 (quarters or 8-week blocks)') + '</select></label>' +
+    '<label class="f">Lab sciences per term<select data-aid="psci" data-amp="sci">' + opt(1, P.sci, '1 (recommended)') + opt(2, P.sci, '2 (heavier)') + '</select></label>' +
+    '<label class="f">Lighter courses per term<select data-aid="plight" data-amp="light">' + opt(1, P.light, '1') + opt(2, P.light, '2') + opt(0, P.light, '0') + '</select></label>' +
+    amNum('ptuit', 'School tuition per SH ($, set to your school)', P.tuition, 'min="0" data-ampn="tuition"') + amNum('pcap', 'TA semester hour cap per FY', P.shCap, 'min="1" max="60" data-ampn="shCap"') + '</div>' +
+    '<p class="tiny mut">TA rate and dollar cap per FY come from the Education tools on the Promotion tab (currently $' + rate + ' per SH and $' + pl.cap.toLocaleString() + ').</p>' +
+    '<div class="amlist" style="margin-top:10px">' + rows + '</div>' +
+    (last ? '<div class="grid g3" style="margin-top:10px"><div class="kpi"><b>' + T.length + '</b><span>terms to finish planned courses</span></div><div class="kpi"><b>$' + Math.round(totTA).toLocaleString() + '</b><span>estimated TA covered</span></div><div class="kpi"><b>$' + Math.round(totOop).toLocaleString() + '</b><span>estimated out of pocket</span></div></div><div class="row" style="margin-top:8px">' + msg + '</div>' : '') +
+    '<h4 style="margin-top:14px">Before you enroll in any prerequisite</h4><ul class="small amul">' +
+    '<li>Check JST transfer credit at the Education Center first, and request an official JST to your school (free, jst.doded.mil). JST credit helps with the 30 flexible IPAP hours, not the 30 required in-residence hours. <span class="lbl lbl-v">Verified Program Requirement</span></li>' +
+    '<li>Lab sciences (A&amp;P, Chemistry): plan on accredited college courses with letter grades, not CLEP or DSST. The IPAP page authorizes CLEP and AP only for English and College Algebra. For AECP, the nursing school decides what it accepts. <span class="lbl lbl-v">Verified Program Requirement</span> <span class="lbl lbl-nlc">Needs Official Recruiter or Education Center Confirmation</span></li>' +
+    '<li>Get the receiving school to confirm in writing that your lab course transfers before you pay or request TA. <span class="lbl lbl-nlc">Needs Official Recruiter or Education Center Confirmation</span></li>' +
+    '<li>Use an accredited school that participates in ArmyIgnitED. TA pays only for courses on your degree plan (prerequisites can count). An evaluated degree plan is required after requesting TA for two classes. Submit each TA request ahead of the start date (installation guidance cites 8 business days). <span class="lbl lbl-nlc">Needs Official Recruiter or Education Center Confirmation</span></li>' +
+    '<li>Undergraduate TA grades below C- are recouped, so a failed science course costs you money and GPA. Withdraw within the school and TA deadlines if you are failing. <span class="lbl lbl-v">Verified Program Requirement</span></li>' +
+    '<li>For AECP, bring a written prerequisite memo from the nursing school to the Education Center to fund prerequisites. <span class="lbl lbl-nlc">Needs Official Recruiter or Education Center Confirmation</span></li></ul>' +
+    '<p class="tiny mut"><a href="https://armyignited.cce.af.mil/" target="_blank" rel="noopener">ArmyIgnitED portal</a> | <a href="https://jst.doded.mil/" target="_blank" rel="noopener">Request JST</a> | <a href="https://clep.collegeboard.org/clep-military-benefits" target="_blank" rel="noopener">CLEP military benefits</a></p>';
+}
+function amTrim(t) { return t.length > 140 ? t.slice(0, 137) + '...' : t; }
+function amAddHub(cat, text, due) {
+  text = amTrim(text);
+  var dup = S.items.some(function (x) { return x.cat === cat && x.t === text && x.st !== 'done'; });
+  if (dup) { toast('Already on your Daily Hub'); return; }
+  S.items.push({ id: uid(), cat: cat, t: text, due: due || '', st: 'open', rolled: 0, added: dkey() });
+  save(); renderQueues(); buildBrief(); renderAmQuick();
+  toast('Added to Daily Hub: ' + ({ admin: 'Admin Actions', train: 'Training and PD', clarify: 'Clarification' }[cat] || 'Brief'));
+}
+function amOnHub(cat, text) { text = amTrim(text); return S.items.some(function (x) { return x.cat === cat && x.t === text && x.st !== 'done'; }); }
+function renderAmPacket() {
+  var pk = S.amedd.packet, n = AM_PACKET.filter(function (p) { return pk[p[0]]; }).length, hubBtn = function (cat, text) { return '<button class="btn sm" type="button" data-amhub="' + esc(text) + '" data-amcat="' + cat + '">' + (amOnHub(cat, text) ? 'On Daily Hub' : 'Add to Daily Hub') + '</button>'; };
+  $('#amPacket').innerHTML = '<div class="row sb"><h3>Standout Packet Checklist</h3><span class="chip gold">' + n + ' of ' + AM_PACKET.length + ' done</span></div><div class="tags">' + amLbls(['vp', 'ai', 'pw']) + '</div>' +
+    '<p class="small mut">Both boards are competitive. Items marked Verified are on the official pages. The IPAP page says the board gives preference to higher SAT and PA-CAT scores. Check items off as you finish them, or push them to your Daily Hub Morning Brief.</p>' +
+    '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(n / AM_PACKET.length * 100) + '%"></i></div>' +
+    '<label class="f" style="max-width:240px;margin-top:10px">Due date for tasks you add (optional)<input type="date" data-aid="amdue" data-amdue="1" value="' + esc(S.amedd.due || '') + '"></label>' +
+    '<ul class="list" style="margin-top:10px">' + AM_PACKET.map(function (p) {
+      var on = !!pk[p[0]]; return '<li class="item amp' + (on ? ' done' : '') + '"><input type="checkbox" data-aid="pk-' + p[0] + '" data-ampk="' + p[0] + '"' + (on ? ' checked' : '') + ' aria-label="Mark done: ' + esc(p[1]) + '"><span class="t">' + esc(p[1]) + ' <span class="chip">' + p[2] + '</span> ' + amLbls(p[3]) + '</span>' + hubBtn(p[5], p[4]) + '</li>';
+    }).join('') + '</ul>';
+}
+function renderAmNext() {
+  var hub = function (cat, text) { return '<button class="btn gold sm" type="button" data-amhub="' + esc(text) + '" data-amcat="' + cat + '">' + (amOnHub(cat, text) ? 'On Daily Hub' : 'Add to Daily Hub') + '</button>'; };
+  $('#amNext').innerHTML = '<div class="row sb"><h3>Key Next Steps</h3><button class="btn sm" type="button" data-amall="1">Add all to Daily Hub</button></div><div class="tags">' + amLbls(['pw']) + '</div>' +
+    '<p class="small mut">Push these straight into your Daily Hub Morning Brief. They land in Admin Actions, Training and PD, or Leadership Clarification so they roll forward until done.</p>' +
+    '<ul class="list">' + AM_NEXT.map(function (n) { return '<li class="item"><span class="t">' + esc(n[0]) + ' ' + amLbls(n[3]) + '</span>' + hub(n[2], n[1]) + '</li>'; }).join('') + '</ul>';
+}
+function renderAmSources() {
+  $('#amSources').innerHTML = '<h3>Sources and Verification</h3><div class="tags">' + amLbls(['vp', 'nrc']) + '</div>' +
+    '<p class="small mut">Checked ' + AM_VERIFIED + ' against the official pages below. Anything that changes by university or by each year\'s MILPER message is marked for confirmation. When this tab and an official page disagree, the official page wins. FY28 cycle dates were not published when this was checked.</p>' +
+    '<ul class="list">' + AM_SOURCES.map(function (s) { return '<li class="item"><span class="t"><a href="' + amUrl(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a><div class="tiny mut">' + esc(s[2]) + '</div></span></li>'; }).join('') + '</ul>' +
+    '<p class="tiny mut">Planning aid only. Not affiliated with the Army, MEDCoE, USAREC, or any school. Do not enter SSNs, DOD ID numbers, medical details, or transcripts here.</p>';
+}
+function renderAmQuick() {
+  var el = $('#amQuick'); if (!el || !S.amedd) return;
+  var c = amCalc(), ip = amIpapReqs(), d = ip.filter(function (x) { return x[1] === 'done'; }).length;
+  el.innerHTML = '<div class="row sb"><h3>AMEDD Pathway</h3><span class="chip gold">' + c.completed + ' of ' + c.target + ' credits</span></div><div class="tags">' + amLbls(['pw', 'vp']) + '</div>' +
+    '<p class="small mut">' + c.gap + ' credits to go for a competitive IPAP or AECP packet. IPAP required courses: ' + d + ' of ' + ip.length + ' complete.</p>' +
+    '<div class="bar two" aria-hidden="true"><i class="pl" style="width:' + Math.min(100, c.planned / c.target * 100) + '%"></i><i class="dn" style="width:' + Math.min(100, c.completed / c.target * 100) + '%"></i></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn gold" type="button" data-goto="amedd">Open AMEDD Pathway</button></div>';
+}
+function renderAmedd() {
+  if (!S.amedd) return;
+  var ae = document.activeElement, aid = ae && ae.getAttribute ? ae.getAttribute('data-aid') : null, c = amCalc();
+  renderAmProgress(c); renderAmProgram(); renderAmMatrix(c); renderAmGpa(c); renderAmPlan(); renderAmPacket(); renderAmNext(); renderAmSources(); renderAmQuick();
+  if (aid) { var n = $('#tab-amedd [data-aid="' + aid + '"]'); if (n) n.focus(); }
+}
+(function amWire() {
+  var root = $('#tab-amedd');
+  root.addEventListener('change', function (e) {
+    var t = e.target, A = S.amedd, v;
+    if (t.hasAttribute('data-am')) { var k = t.getAttribute('data-am'); A[k] = Math.max(0, +t.value || 0); }
+    else if (t.hasAttribute('data-amst')) { amRow(t.getAttribute('data-amst')).st = t.value; }
+    else if (t.hasAttribute('data-amg')) { amRow(t.getAttribute('data-amg')).g = t.value; }
+    else if (t.hasAttribute('data-amsh')) { v = t.value === '' ? '' : Math.max(0, +t.value || 0); if (t.hasAttribute('data-a')) A.hrsA[t.getAttribute('data-amsh')] = v; else A.shA[t.getAttribute('data-amsh')] = v; }
+    else if (t.hasAttribute('data-ammath')) { A.mathCA = t.checked; if (t.checked && amRow('alg').st === 'plan') amRow('alg').st = 'none'; }
+    else if (t.getAttribute('data-aid') === 'gcum') A.gpa.cum = t.value;
+    else if (t.getAttribute('data-aid') === 'gcumHrs') A.gpa.cumHrs = +t.value || 0;
+    else if (t.getAttribute('data-aid') === 'gsci') A.gpa.sci = t.value;
+    else if (t.getAttribute('data-aid') === 'gsciHrs') A.gpa.sciHrs = +t.value || 0;
+    else if (t.hasAttribute('data-amp')) { A.plan[t.getAttribute('data-amp')] = t.type === 'date' ? t.value : +t.value; }
+    else if (t.hasAttribute('data-ampn')) { A.plan[t.getAttribute('data-ampn')] = Math.max(0, +t.value || 0); }
+    else if (t.hasAttribute('data-ampk')) { A.packet[t.getAttribute('data-ampk')] = t.checked; }
+    else if (t.hasAttribute('data-amdue')) { A.due = t.value; }
+    else return;
+    save(); renderAmedd(); buildBrief();
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var A = S.amedd;
+    if (b.hasAttribute('data-amview')) { A.view = b.getAttribute('data-amview'); save(); renderAmedd(); }
+    else if (b.hasAttribute('data-ampreset')) { var prog = b.getAttribute('data-ampreset'), keep = A.rows; A.rows = amPreset(prog); AM_B.forEach(function (c) { if (keep[c[0]] && keep[c[0]].st === 'done') A.rows[c[0]].st = 'done'; if (keep[c[0]] && keep[c[0]].g) A.rows[c[0]].g = keep[c[0]].g; }); AM_A.forEach(function (a) { if (keep[a[0]]) A.rows[a[0]].st = keep[a[0]].st; }); A.view = prog; save(); renderAmedd(); toast('Preset applied. Completed courses and grades were kept.'); }
+    else if (b.hasAttribute('data-amhub')) { amAddHub(b.getAttribute('data-amcat'), b.getAttribute('data-amhub'), A.due); renderAmedd(); }
+    else if (b.hasAttribute('data-amall')) { var added = 0; AM_NEXT.forEach(function (n) { if (!amOnHub(n[2], n[1])) { S.items.push({ id: uid(), cat: n[2], t: amTrim(n[1]), due: A.due || '', st: 'open', rolled: 0, added: dkey() }); added++; } }); save(); renderQueues(); buildBrief(); renderAmedd(); toast(added ? added + ' steps added to Daily Hub' : 'All steps are already on your Daily Hub'); }
+  });
+  document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) { showTab(g.getAttribute('data-goto')); } });
+})();
+
 /* ---------- render orchestration ---------- */
-function renderDerived() { renderProfile(); renderPPW(); renderEdu(); buildBrief(); }
-function renderAll() { syncInputs(); renderProfile(); renderQueues(); syncMemo(); renderMemoDrafts(); renderTpl(); renderChecks(); renderRegs(); renderCiteLog(); renderAwards(); renderPPW(); renderBoard(); renderCounsel(); renderDrills(); renderLib(); renderTraining(); renderEdu(); renderRanks(); renderOfficer(); renderCheckins(); buildBrief(); renderShortcut(); }
+function renderDerived() { renderProfile(); renderPPW(); renderEdu(); buildBrief(); renderAmQuick(); }
+function renderAll() { syncInputs(); renderProfile(); renderQueues(); syncMemo(); renderMemoDrafts(); renderTpl(); renderChecks(); renderRegs(); renderCiteLog(); renderAwards(); renderPPW(); renderBoard(); renderCounsel(); renderDrills(); renderLib(); renderTraining(); renderEdu(); renderRanks(); renderOfficer(); renderCheckins(); renderAmedd(); buildBrief(); renderShortcut(); }
 
 /* ---------- boot ---------- */
 load(); applyTheme(); applyBanner(); fillTags(); initBoard(); initBullets(); renderPrompts(); renderAwards();
@@ -884,5 +1233,5 @@ renderAll(); syncInputs();
 var h = (location.hash || '').slice(1); if (h === 'mission') h = 'home'; if (TABS.indexOf(h) >= 0) showTab(h, false); else showTab('home', false);
 window.addEventListener('pagehide', function () { if (bd.running) stopTimer(true); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
-window.__mil = { buildICS: buildICS, ppw: function () { return ppwCalc(S); }, aft: aftPoints, memo: buildMemo, trainCounts: trainCounts };
+window.__mil = { buildICS: buildICS, ppw: function () { return ppwCalc(S); }, aft: aftPoints, memo: buildMemo, trainCounts: trainCounts, amedd: function () { return { calc: amCalc(), plan: amPlan(), ipap: amIpapReqs() }; } };
 })();

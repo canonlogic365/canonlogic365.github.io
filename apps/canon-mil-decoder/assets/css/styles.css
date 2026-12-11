@@ -193,3 +193,29 @@ details.more[open]>summary{margin-bottom:10px}
 @media print{body.printing pre.memo{white-space:pre-wrap}}
 #trList{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 @media (max-width:520px){pre.memo{font-size:10.5px;padding:10px}}
+
+/* AMEDD Pathway */
+.bar.two{position:relative}
+.bar.two>i{position:absolute;left:0;top:0;height:100%}
+.bar.two>i.pl{background:var(--gold);opacity:.35}
+.bar.two>i.dn{background:linear-gradient(90deg,var(--teal),var(--gold))}
+.amquick{margin-top:12px;border-color:var(--teal)}
+.amlist{display:flex;flex-direction:column;gap:8px}
+.amc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.amc.fin{border-color:var(--ok)}
+.amc .amn{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.amc select{width:auto;min-width:118px;flex:0 0 auto}
+.amc .amh{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mut)}
+.amc .amh input{width:70px}
+.amtopics{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.amtopic{border-top:1px solid var(--line);padding-top:8px}
+.amtopic h4{margin:0 0 4px;color:var(--goldtxt)}
+.amcell p{margin:4px 0 0}
+.amreq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.amul{padding-left:18px;margin:6px 0}
+.amul li{margin-bottom:6px}
+.item.amp{flex-wrap:wrap}
+.lbl-nlc{white-space:normal}
+@media (max-width:520px){.amc select{flex:1 1 120px}.amc .amh input{width:64px}}
+#tab-amedd .lbl,.amquick .lbl{white-space:normal;max-width:100%}
+#tab-amedd .chip,.amquick .chip{white-space:normal;max-width:100%;border-radius:12px}

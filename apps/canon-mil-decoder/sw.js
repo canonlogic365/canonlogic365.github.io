@@ -1,5 +1,5 @@
 /* Canon MIL-DECODER service worker: cache-first app shell, fully offline after first load. */
-const CACHE = 'mil-decoder-v3.0.0';
+const CACHE = 'mil-decoder-v3.1.0';
 const SHELL = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/css/styles.css', './assets/js/app.js'
