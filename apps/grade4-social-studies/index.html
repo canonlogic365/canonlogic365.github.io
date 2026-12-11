@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Texas History Lab | Grade 4 Social Studies</title>
+  <meta name="description" content="Hands-on Grade 4 Texas History and Social Studies learning lab aligned to Texas TEKS 19 TAC §113.15 (Adopted 2022). Not affiliated with TEA.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <div class="brand-row">
+        <div class="brand-badge" aria-hidden="true">TX4</div>
+        <div>
+          <h1 class="brand-title">Texas History Lab</h1>
+          <p class="brand-sub">Grade 4 Social Studies (Texas TEKS §113.15, Adopted 2022)</p>
+        </div>
+      </div>
+      <div class="header-tools">
+        <button id="focusToggle" class="chip-btn" type="button" aria-pressed="false">Calm Focus</button>
+        <button id="themeToggle" class="chip-btn" type="button" aria-pressed="false">Dark Mode</button>
+        <button id="resetProgress" class="chip-btn" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="progress-card" aria-label="Learning progress">
+      <div class="progress-track">
+        <div class="progress-label">
+          <span>Explorer Progress</span>
+          <span id="progressCount">0 / 5 labs completed</span>
+        </div>
+        <div class="bar-outer"><div id="progressBar" class="bar-fill"></div></div>
+      </div>
+      <div>
+        <strong id="starsEarned">0 stamps earned</strong>
+        <div style="font-size:0.8rem;color:var(--ink-muted);">Saves automatically on this device</div>
+      </div>
+    </section>
+
+    <nav class="lab-nav" role="tablist" aria-label="Grade 4 Social Studies labs">
+      <button class="lab-tab" role="tab" aria-selected="true" aria-controls="panel-regions" id="tab-regions" data-tab="regions">
+        <span class="tab-se">4.6A · 4.7A · 4.8</span>
+        <span class="tab-name">1. 4-Regions Map</span>
+      </button>
+      <button class="lab-tab" role="tab" aria-selected="false" aria-controls="panel-tribes" id="tab-tribes" data-tab="tribes">
+        <span class="tab-se">4.1B–D · 4.9A</span>
+        <span class="tab-name">2. First Texans</span>
+      </button>
+      <button class="lab-tab" role="tab" aria-selected="false" aria-controls="panel-timeline" id="tab-timeline" data-tab="timeline">
+        <span class="tab-se">4.2 · 4.3 · 4.4 · 4.5</span>
+        <span class="tab-name">3. Texas Timeline</span>
+      </button>
+      <button class="lab-tab" role="tab" aria-selected="false" aria-controls="panel-chains" id="tab-chains" data-tab="chains">
+        <span class="tab-se">4.3A · 4.5B · 4.10</span>
+        <span class="tab-name">4. Cause &amp; Effect</span>
+      </button>
+      <button class="lab-tab" role="tab" aria-selected="false" aria-controls="panel-gov" id="tab-gov" data-tab="gov">
+        <span class="tab-se">4.13B · 4.19A</span>
+        <span class="tab-name">5. Gov &amp; Sources</span>
+      </button>
+    </nav>
+
+    <!-- LAB 1: 4-Regions Texas SVG Map -->
+    <section class="lab-panel is-active" id="panel-regions" role="tabpanel" aria-labelledby="tab-regions">
+      <div class="panel-head">
+        <div>
+          <h2>Interactive 4-Regions Texas Map</h2>
+          <p>Tap each Texas region to inspect landforms, climate, and jobs, then solve the Adapt vs. Modify challenge.</p>
+        </div>
+        <span class="se-pill">TEKS 4.6A–B · 4.7A · 4.8A–B · 4.20A</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note (tap to open)</summary>
+        <p><strong>Common 4th-grade mix-up:</strong> Confusing <em>adapting</em> (changing your own habits, clothes, or shelter to fit nature) with <em>modifying</em> (physically changing the land, like building dams, railroads, or highways).</p>
+      </details>
+
+      <div class="workbench">
+        <h3>A. Tap a Region on the Map</h3>
+        <div class="grid-2">
+          <div class="map-box">
+            <svg class="tx-svg" viewBox="0 0 460 400" role="img" aria-label="Interactive map of the four natural regions of Texas">
+              <!-- Mountains and Basins (Far West) -->
+              <polygon id="reg-mountains" class="tx-region" data-region="mountains" tabindex="0" role="button" aria-label="Mountains and Basins region"
+                points="24,158 118,158 142,208 134,274 96,258 64,218" fill="#C97B5D"/>
+              <!-- Great Plains (Panhandle & Central-West) -->
+              <polygon id="reg-great" class="tx-region" data-region="great" tabindex="0" role="button" aria-label="Great Plains region"
+                points="146,24 238,24 238,98 206,138 232,206 184,262 134,274 142,208 118,158 146,158" fill="#E3B258"/>
+              <!-- North Central Plains (North-Central) -->
+              <polygon id="reg-north" class="tx-region" data-region="north" tabindex="0" role="button" aria-label="North Central Plains region"
+                points="238,98 312,114 316,192 268,214 232,206 206,138" fill="#5A9A78"/>
+              <!-- Coastal Plains (East, South, Gulf Coast) -->
+              <polygon id="reg-coastal" class="tx-region is-selected" data-region="coastal" tabindex="0" role="button" aria-label="Coastal Plains region"
+                points="312,114 408,130 426,210 388,268 316,328 296,372 246,358 184,262 232,206 268,214 316,192" fill="#3D7EA6"/>
+
+              <!-- Labels -->
+              <text x="58" y="206" fill="#ffffff" font-size="11" font-weight="800">Mountains</text>
+              <text x="58" y="220" fill="#ffffff" font-size="11" font-weight="800">&amp; Basins</text>
+              <text x="155" y="106" fill="#1b2436" font-size="12" font-weight="800">Great</text>
+              <text x="155" y="122" fill="#1b2436" font-size="12" font-weight="800">Plains</text>
+              <text x="234" y="156" fill="#ffffff" font-size="11" font-weight="800">North Central</text>
+              <text x="248" y="170" fill="#ffffff" font-size="11" font-weight="800">Plains</text>
+              <text x="305" y="248" fill="#ffffff" font-size="13" font-weight="800">Coastal</text>
+              <text x="310" y="264" fill="#ffffff" font-size="13" font-weight="800">Plains</text>
+
+              <!-- Compass Rose -->
+              <g transform="translate(392, 62)" aria-hidden="true">
+                <circle cx="0" cy="0" r="24" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="2"/>
+                <text x="-4" y="-10" font-size="11" font-weight="800" fill="var(--ink)">N</text>
+                <text x="-4" y="19" font-size="10" font-weight="700" fill="var(--ink-muted)">S</text>
+                <text x="10" y="4" font-size="10" font-weight="700" fill="var(--ink-muted)">E</text>
+                <text x="-19" y="4" font-size="10" font-weight="700" fill="var(--ink-muted)">W</text>
+              </g>
+            </svg>
+          </div>
+          <div class="region-detail" id="regionDetail">
+            <span class="se-pill" id="regionBadge">Coastal Plains</span>
+            <h4 id="regionTitle" style="margin:8px 0 6px;font-size:1.15rem;">Coastal Plains</h4>
+            <p id="regionDesc" style="margin:0;color:var(--ink-muted);">The largest and most populated region in Texas, stretching along the Gulf of Mexico.</p>
+            <ul id="regionFacts"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <h3>B. Adapt or Modify? Quick Sort (4.8A–B)</h3>
+        <p id="adaptPrompt" style="font-weight:700;font-size:1.02rem;margin:0 0 10px;"></p>
+        <div class="tile-row">
+          <button type="button" class="tile" id="btnAdapt">Adapt to the Environment</button>
+          <button type="button" class="tile" id="btnModify">Modify the Environment</button>
+        </div>
+        <div id="adaptFeedback" class="feedback" role="status"></div>
+      </div>
+    </section>
+
+    <!-- LAB 2: First Texans Explorer -->
+    <section class="lab-panel" id="panel-tribes" role="tabpanel" aria-labelledby="tab-tribes">
+      <div class="panel-head">
+        <div>
+          <h2>First Texans Explorer</h2>
+          <p>Match early American Indian groups in Texas to their ways of life, then identify the three tribes still based in Texas today.</p>
+        </div>
+        <span class="se-pill">TEKS 4.1B–D · 4.9A</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note (tap to open)</summary>
+        <p><strong>Key concept:</strong> Geography shaped every group's food and shelter. Sedentary tribes like the Caddo farmed rich East Texas soil, while nomadic Plains tribes like the Comanche followed bison herds.</p>
+      </details>
+
+      <div class="workbench">
+        <h3>A. Tap a Culture Card, Then Tap the Matching Tribe</h3>
+        <div class="chain-cols">
+          <div class="chain-col" id="tribeClues"></div>
+          <div class="chain-col" id="tribeTargets"></div>
+        </div>
+        <div id="tribeFeedback" class="feedback" role="status"></div>
+      </div>
+
+      <div class="workbench">
+        <h3>B. Tribes Remaining in Texas Today (4.1D)</h3>
+        <p style="margin:0 0 10px;color:var(--ink-muted);">Tap all 3 American Indian groups with reservations or communities remaining in Texas today:</p>
+        <div class="tile-row" id="todayTribes">
+          <button type="button" class="tile" data-today="yes">Ysleta Del Sur Pueblo</button>
+          <button type="button" class="tile" data-today="no">Iroquois Confederacy</button>
+          <button type="button" class="tile" data-today="yes">Alabama-Coushatta Tribe</button>
+          <button type="button" class="tile" data-today="no">Cherokee Nation of Georgia</button>
+          <button type="button" class="tile" data-today="yes">Kickapoo Traditional Tribe</button>
+        </div>
+        <div id="todayFeedback" class="feedback" role="status"></div>
+      </div>
+    </section>
+
+    <!-- LAB 3: Clickable Texas History Timeline -->
+    <section class="lab-panel" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+      <div class="panel-head">
+        <div>
+          <h2>Clickable Texas History Timeline</h2>
+          <p>Scrub across six eras of Texas history, then lock four turning-point years to their events.</p>
+        </div>
+        <span class="se-pill">TEKS 4.2 · 4.3 · 4.4 · 4.5</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note (tap to open)</summary>
+        <p><strong>Timeline anchor dates:</strong> 1836 (Texas Independence), 1845 (Annexation to the U.S.), 1865 (Juneteenth in Galveston), and 1901 (Spindletop oil boom near Beaumont).</p>
+      </details>
+
+      <div class="workbench">
+        <h3>A. Tap an Era to Explore</h3>
+        <div class="era-strip" id="eraStrip"></div>
+        <div class="era-card" id="eraCard">
+          <span class="se-pill" id="eraSpan"></span>
+          <h4 id="eraTitle" style="margin:8px 0 6px;font-size:1.15rem;"></h4>
+          <p id="eraSummary" style="margin:0;color:var(--ink-muted);"></p>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <h3>B. Place the Year Challenge</h3>
+        <p id="yearChallengePrompt" style="font-weight:700;margin:0 0 10px;"></p>
+        <div class="tile-row" id="yearTiles">
+          <button type="button" class="tile" data-year="1836">1836</button>
+          <button type="button" class="tile" data-year="1845">1845</button>
+          <button type="button" class="tile" data-year="1865">1865</button>
+          <button type="button" class="tile" data-year="1901">1901</button>
+        </div>
+        <div id="yearFeedback" class="feedback" role="status"></div>
+      </div>
+    </section>
+
+    <!-- LAB 4: Cause & Effect Chain Builder -->
+    <section class="lab-panel" id="panel-chains" role="tabpanel" aria-labelledby="tab-chains">
+      <div class="panel-head">
+        <div>
+          <h2>Cause &amp; Effect Chain Builder</h2>
+          <p>Tap a Texas history Cause on the left, then snap it to its real Effect on the right.</p>
+        </div>
+        <span class="se-pill">TEKS 4.3A · 4.4B–C · 4.5B · 4.10A</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note (tap to open)</summary>
+        <p><strong>How to guide:</strong> Ask "What happened first (the cause)?" and "What changed because of it (the effect)?" This builds strong historical reasoning and economics skills.</p>
+      </details>
+
+      <div class="workbench">
+        <h3>Connect All 4 Chains</h3>
+        <div class="chain-cols">
+          <div class="chain-col" id="causeCol"></div>
+          <div class="chain-col" id="effectCol"></div>
+        </div>
+        <div id="chainFeedback" class="feedback" role="status"></div>
+      </div>
+    </section>
+
+    <!-- LAB 5: Texas Government & Source Detective -->
+    <section class="lab-panel" id="panel-gov" role="tabpanel" aria-labelledby="tab-gov">
+      <div class="panel-head">
+        <div>
+          <h2>Texas Government &amp; Source Detective</h2>
+          <p>Sort real Texas government duties into the three branches, then classify Primary vs. Secondary sources.</p>
+        </div>
+        <span class="se-pill">TEKS 4.13B · 4.19A</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note (tap to open)</summary>
+        <p><strong>Primary vs. Secondary trick:</strong> A <em>primary source</em> was created during the event by someone who was there (a diary, letter, or photo from that year). A <em>secondary source</em> was written later by someone researching the event (a textbook or encyclopedia).</p>
+      </details>
+
+      <div class="workbench">
+        <h3>A. 3-Branch Texas Capitol Board (4.13B)</h3>
+        <div style="background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:14px;font-weight:700;margin-bottom:12px;" id="branchCardText"></div>
+        <div class="branch-grid">
+          <div class="branch-col">
+            <h4>Legislative Branch</h4>
+            <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 10px;">Makes Texas laws</p>
+            <button type="button" class="tile" style="width:100%;" data-branch="legislative">Drop Here</button>
+          </div>
+          <div class="branch-col">
+            <h4>Executive Branch</h4>
+            <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 10px;">Carries out laws (Governor)</p>
+            <button type="button" class="tile" style="width:100%;" data-branch="executive">Drop Here</button>
+          </div>
+          <div class="branch-col">
+            <h4>Judicial Branch</h4>
+            <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 10px;">Interprets laws in courts</p>
+            <button type="button" class="tile" style="width:100%;" data-branch="judicial">Drop Here</button>
+          </div>
+        </div>
+        <div id="branchFeedback" class="feedback" role="status"></div>
+      </div>
+
+      <div class="workbench">
+        <h3>B. Primary vs. Secondary Source Sorter (4.19A)</h3>
+        <div style="background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:14px;font-weight:700;margin-bottom:12px;" id="sourceCardText"></div>
+        <div class="tile-row">
+          <button type="button" class="tile" data-source="primary">Primary Source (Eyewitness / Original)</button>
+          <button type="button" class="tile" data-source="secondary">Secondary Source (Written Later)</button>
+        </div>
+        <div id="sourceFeedback" class="feedback" role="status"></div>
+      </div>
+    </section>
+
+    <!-- Academic Vocabulary Flip Deck -->
+    <section class="lab-panel is-active" aria-label="Academic vocabulary flip deck">
+      <div class="panel-head" style="margin-bottom:12px;">
+        <div>
+          <h2>Lead4ward Academic Vocabulary Deck</h2>
+          <p>Tap any card to flip between the Grade 4 Social Studies term and its plain-English meaning.</p>
+        </div>
+        <span class="se-pill">§113.15 Vocab</span>
+      </div>
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p><strong>Standards Reference:</strong> Aligned to Texas Essential Knowledge and Skills (TEKS) for Grade 4 Social Studies, 19 TAC §113.15 (Adopted 2022, currently in effect), and Lead4ward Grade 4 Social Studies Academic Vocabulary. Independent educational tool; not affiliated with or endorsed by the Texas Education Agency (TEA) or Lead4ward.</p>
+      <p><strong>AI Disclosure:</strong> Built by Canon Logic Company LLC with AI-assisted educational design. Progress stays strictly on your device using browser local storage with no accounts, ads, or student data collection.</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
