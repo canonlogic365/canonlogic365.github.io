@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canon Logic Company | Personal AI for people who don&#x27;t code</title>
+  <meta name="description" content="Free browser tools, guided AI workflows, and real apps built without writing code. Start with one clear job.">
+  <meta property="og:title" content="Canon Logic Company | Personal AI for people who don&#x27;t code">
+  <meta property="og:description" content="Free browser tools, guided AI workflows, and real apps built without writing code. Start with one clear job.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://canonlogic365.github.io/">
+  <meta name="theme-color" content="#0B1020">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body data-root="./">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">CL</span>
+        <span>Canon Logic</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links" data-nav-links>
+          <li><a href="./index.html" aria-current="page">Home</a></li>
+          <li><a href="./products/index.html">Products</a></li>
+          <li><a href="./apps/index.html">Canon Lab</a></li>
+          <li><a href="./workflows/index.html">Workflows</a></li>
+          <li><a href="./about/index.html">About</a></li>
+          <li><a href="./contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme" title="Switch theme"></button>
+        <a class="btn btn-primary btn-sm nav-cta-desktop" href="./contact/index.html">Talk to me (free)</a>
+        <button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. Hero + Interactive Canon Runner -->
+    <section class="hero">
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Canon Logic Company</div>
+          <h1>AI that works for you, even if you've never written a line of code.</h1>
+          <p class="lead">I build practical AI tools, learning apps, and step-by-step workflows for everyday adults, parents, and small business owners. Pick one job you want help with, test what is already working, or talk through your setup for free.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary" href="./products/index.html">See the tools</a>
+            <a class="btn btn-secondary" href="./contact/index.html">Talk to me (free)</a>
+          </div>
+          <div class="hero-proof-bar">
+            <span>Personal AI for non-coders</span>
+            <span>6+ live browser apps</span>
+            <span>Zero tracking, no hype</span>
+          </div>
+        </div>
+
+        <aside class="hero-panel" data-canon-demo aria-label="Interactive Canon workflow preview">
+          <div class="hero-panel-header">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="badge badge-gold">Try a 3-step Canon</span>
+          </div>
+          <p style="font-size: 0.9rem; margin-bottom: 12px;">Pick a real task to see how a Canon turns a messy job into a repeatable workflow:</p>
+          <div class="need-pills" role="group" aria-label="Choose a sample task">
+            <button class="pill-btn" type="button" data-need="plan-week" aria-pressed="true">Plan my week</button>
+            <button class="pill-btn" type="button" data-need="homework" aria-pressed="false">Grade 3 homework</button>
+            <button class="pill-btn" type="button" data-need="clean-writing" aria-pressed="false">Clean up my writing</button>
+          </div>
+          <div class="canon-steps">
+            <div class="canon-step is-active">
+              <div class="canon-step-label"><span>Step 1: Pick a need</span><span>Input</span></div>
+              <p data-step-text>Goal: Organize a busy small-business week with 3 client tasks and bills due Friday.</p>
+            </div>
+            <div class="canon-step">
+              <div class="canon-step-label"><span>Step 2: Run the Canon</span><span>Rules</span></div>
+              <p data-step-text>Canon Logic OS sorts tasks into morning focus blocks, flags Friday bills, and drafts 2 client check-in notes.</p>
+            </div>
+            <div class="canon-step">
+              <div class="canon-step-label"><span>Step 3: Check the result</span><span>Human review</span></div>
+              <p data-step-text>Result: One printable weekly plan plus 2 draft emails waiting for your review before anything is sent.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. The Fear, Named (3 Flip Cards) -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Honest starting point</div>
+          <h2>If AI feels like it wasn't built for you, you're in good company.</h2>
+          <p>Tap any card to flip between the common worry and how we handle it in practice.</p>
+        </div>
+        <div class="grid-3">
+          <button class="flip-card reveal" type="button" data-flip-card aria-pressed="false">
+            <div class="flip-front">
+              <span class="badge badge-gold" style="margin-bottom: 12px;">Adults learning AI</span>
+              <h3>"AI is for coders. I'm going to break something."</h3>
+              <span class="flip-hint">Tap to read the honest answer</span>
+            </div>
+            <div class="flip-back">
+              <span class="badge badge-teal" style="margin-bottom: 12px;">How it really works</span>
+              <p style="color: var(--text);">You won't break anything, and you don't need to learn code. I'm not a programmer either. You start with plain English, one clear task, and guardrails that keep you in control.</p>
+              <span class="flip-hint">Tap to flip back</span>
+            </div>
+          </button>
+
+          <button class="flip-card reveal" type="button" data-flip-card aria-pressed="false">
+            <div class="flip-front">
+              <span class="badge badge-gold" style="margin-bottom: 12px;">Parents &amp; homeschoolers</span>
+              <h3>"I don't want an app replacing me as the parent or teacher."</h3>
+              <span class="flip-hint">Tap to read the honest answer</span>
+            </div>
+            <div class="flip-back">
+              <span class="badge badge-teal" style="margin-bottom: 12px;">How it really works</span>
+              <p style="color: var(--text);">Neither do I. Good learning tools give you printable lessons, practice reps, and answer keys while you decide the pace, check the work, and lead the conversation.</p>
+              <span class="flip-hint">Tap to flip back</span>
+            </div>
+          </button>
+
+          <button class="flip-card reveal" type="button" data-flip-card aria-pressed="false">
+            <div class="flip-front">
+              <span class="badge badge-gold" style="margin-bottom: 12px;">Small business owners</span>
+              <h3>"I don't have time to babysit ten new subscriptions."</h3>
+              <span class="flip-hint">Tap to read the honest answer</span>
+            </div>
+            <div class="flip-back">
+              <span class="badge badge-teal" style="margin-bottom: 12px;">How it really works</span>
+              <p style="color: var(--text);">You shouldn't have to. A personal AI setup starts with the tools you already use for email, calendar, and notes, and adds only the workflows that save real hours each week.</p>
+              <span class="flip-hint">Tap to flip back</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. What's a Canon? -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Plain definition</div>
+          <h2>What is a Canon?</h2>
+          <p>A Canon is a structured AI tool or workflow built to do one clear job well. No bloated menus, and no guessing what to type from scratch every time.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card reveal">
+            <span class="badge badge-gold" style="width: fit-content; margin-bottom: 12px;">Step 1</span>
+            <h3>One clear job</h3>
+            <p style="margin: 0;">Every Canon starts with a single real problem, like reviewing a tax form, running a Grade 3 math practice, or planning a weekly workout.</p>
+          </div>
+          <div class="card reveal">
+            <span class="badge badge-teal" style="width: fit-content; margin-bottom: 12px;">Step 2</span>
+            <h3>Plain rules and guardrails</h3>
+            <p style="margin: 0;">Clear steps, honest limits, and human checkpoints are built in from the start so you always know what the tool did and why.</p>
+          </div>
+          <div class="card reveal">
+            <span class="badge badge-gold" style="width: fit-content; margin-bottom: 12px;">Step 3</span>
+            <h3>Runs where you are</h3>
+            <p style="margin: 0;">Use it right in your browser, print it for the table, or run it inside your own AI workspace. Your files and decisions stay yours.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 & 5. Choose Your Door + Featured Products -->
+    <section class="section" id="choose-your-door" data-filter-group data-filter-target="#home-products .product-card">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Choose your door</div>
+          <h2>Pick the path that fits you best.</h2>
+          <p>Select your door below to filter the tools and programs immediately.</p>
+        </div>
+
+        <div class="door-grid">
+          <button class="door-tile" type="button" data-filter="learning-ai" aria-pressed="false">
+            <span class="badge badge-teal" style="margin-bottom: 10px;">Door 1</span>
+            <h3>Learning AI from scratch</h3>
+            <p>Plain-English lessons, real workflow videos, and browser tools you can test with zero setup.</p>
+          </button>
+          <button class="door-tile" type="button" data-filter="parents" aria-pressed="false">
+            <span class="badge badge-gold" style="margin-bottom: 10px;">Door 2</span>
+            <h3>Homeschool &amp; involved parents</h3>
+            <p>Printable TEKS-aligned Grade 3 practice, browser learning apps, and parent-led tools with no logins.</p>
+          </button>
+          <button class="door-tile" type="button" data-filter="small-business" aria-pressed="false">
+            <span class="badge badge-teal" style="margin-bottom: 10px;">Door 3</span>
+            <h3>Small business owners</h3>
+            <p>A personal AI home screen for your calendar, bills, email, and daily routines, plus a free 20-minute consult.</p>
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <p data-filter-status aria-live="polite" style="margin: 0; font-weight: 700; color: var(--text);">Showing all 7 tools and programs</p>
+          <div class="btn-group">
+            <button class="pill-btn active" type="button" data-filter="all" aria-pressed="true">Show everything</button>
+            <a class="btn btn-secondary btn-sm" href="./products/index.html">Open full catalog</a>
+          </div>
+        </div>
+
+        <div class="grid-3" id="home-products">
+        <article class="card product-card reveal" data-audiences="small-business learning-ai">
+          <div class="card-meta">
+            <span class="badge badge-gold">Early access</span>
+          </div>
+          <h3><a href="./products/canon-os/index.html" style="color: var(--text);">Canon Logic OS</a></h3>
+          <p>A personal AI home screen for your day, bills, email, and projects.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Built on Claude, so it requires your own Claude account. Setup is guided, not one-click.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=canon-os">Get access</a>
+            <span data-checkout-slot="canon-os" hidden></span>
+            
+            <a class="btn btn-secondary btn-sm" href="./products/canon-os/index.html">Details</a>
+          </div>
+        </article>
+        <article class="card product-card reveal" data-audiences="learning-ai parents">
+          <div class="card-meta">
+            <span class="badge badge-gold">Early access</span>
+          </div>
+          <h3><a href="./products/masterclass/index.html" style="color: var(--text);">AI Masterclass</a></h3>
+          <p>Source-first, one-section-at-a-time learning for Claude and GPT.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Designed to strengthen understanding, not to replace a teacher, classroom, or accredited school.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=masterclass">Get access</a>
+            <span data-checkout-slot="masterclass" hidden></span>
+            
+            <a class="btn btn-secondary btn-sm" href="./products/masterclass/index.html">Details</a>
+          </div>
+        </article>
+        <article class="card product-card reveal" data-audiences="parents">
+          <div class="card-meta">
+            <span class="badge badge-gold">Early access (Grade 3 first)</span>
+          </div>
+          <h3><a href="./products/teks-lab/index.html" style="color: var(--text);">TEKS Home Learning Lab</a></h3>
+          <p>Grade 3 practice, printable lessons, and answer keys where parents stay in control.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Aligned to TEKS for home practice. Not affiliated with the Texas Education Agency (TEA).</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=teks-lab">Get access</a>
+            <span data-checkout-slot="teks-lab" hidden></span>
+            <a class="btn btn-secondary btn-sm" href="https://canonlogic365.github.io/Home-learning/" target="_blank" rel="noopener noreferrer">Open app</a>
+            <a class="btn btn-secondary btn-sm" href="./products/teks-lab/index.html">Details</a>
+          </div>
+        </article>
+        <article class="card product-card reveal" data-audiences="small-business learning-ai parents">
+          <div class="card-meta">
+            <span class="badge badge-gold">Coming soon</span>
+          </div>
+          <h3><a href="./products/workflow-packs/index.html" style="color: var(--text);">Workflow Packs</a></h3>
+          <p>Focused, single-job AI workflows delivered ready to copy and run.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Delivered by email or gated link once ready. Each pack handles one specific job, not everything at once.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=workflow-packs">Get access</a>
+            <span data-checkout-slot="workflow-packs" hidden></span>
+            
+            <a class="btn btn-secondary btn-sm" href="./products/workflow-packs/index.html">Details</a>
+          </div>
+        </article>
+        <article class="card product-card reveal" data-audiences="small-business learning-ai parents">
+          <div class="card-meta">
+            <span class="badge badge-teal">Open</span>
+          </div>
+          <h3><a href="./products/consultation/index.html" style="color: var(--text);">Free Consultation (20 min)</a></h3>
+          <p>A plain-English 20-minute call to map out your first real AI workflow.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Straight advice and a clear plan, not a done-for-you build during the 20-minute call.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=consultation">Get access</a>
+            <span data-checkout-slot="consultation" hidden></span>
+            
+            <a class="btn btn-secondary btn-sm" href="./products/consultation/index.html">Details</a>
+          </div>
+        </article>
+        <article class="card product-card reveal" data-audiences="small-business learning-ai">
+          <div class="card-meta">
+            <span class="badge badge-teal">Free tool (in review)</span>
+          </div>
+          <h3><a href="./products/tax-guide/index.html" style="color: var(--text);">Canon Tax Guide</a></h3>
+          <p>A private, on-device Form 1040 walkthrough that explains every line.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Educational walkthrough only, not tax advice. Does not e-file. 2026 figures reflect IRS draft instructions.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=tax-guide">Get access</a>
+            <span data-checkout-slot="tax-guide" hidden></span>
+            
+            <a class="btn btn-secondary btn-sm" href="./products/tax-guide/index.html">Details</a>
+          </div>
+        </article>
+        <article class="card product-card reveal" data-audiences="learning-ai small-business parents">
+          <div class="card-meta">
+            <span class="badge badge-teal">Free tool (in review)</span>
+          </div>
+          <h3><a href="./products/verba-detect/index.html" style="color: var(--text);">Verba Detect</a></h3>
+          <p>Spot machine-sounding phrasing and rewrite it into plain human voice.</p>
+          <div class="honest-note"><strong>Honest limit:</strong> Pattern guess only, never proof of authorship. Scores are capped at 5 to 95, and Quick Clean is rule-based.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="./contact/index.html?product=verba-detect">Get access</a>
+            <span data-checkout-slot="verba-detect" hidden></span>
+            
+            <a class="btn btn-secondary btn-sm" href="./products/verba-detect/index.html">Details</a>
+          </div>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5b. Canon Lab Showcase Strip -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="filter-bar reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Canon Lab</div>
+            <h2>Built by a non-coder. Live in your browser.</h2>
+            <p style="max-width: 62ch; margin: 0;">These are real browser apps I built and use, plus two free tools currently in review. Tap any live app to open it on your phone or computer.</p>
+          </div>
+          <a class="btn btn-secondary" href="./apps/index.html">Explore full Canon Lab</a>
+        </div>
+
+        <div class="grid-3">
+        <article class="card reveal">
+          <div class="device-frame accent-teal">
+            <div class="device-topbar">
+              <span>LEARNING</span>
+              <span>TABLET</span>
+            </div>
+            <div>
+              <div class="device-title">Home Learning Hub (Grade 3)</div>
+              <div class="device-chips"><span class="device-chip">Grade 3 TEKS</span><span class="device-chip">Printable Sheets</span><span class="device-chip">No Login</span></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-teal">Live</span>
+            
+          </div>
+          <p>Printable Grade 3 lessons, practice sheets, and answer keys aligned to TEKS.</p>
+          <div class="honest-note">Aligned to TEKS. Not affiliated with TEA. Progress stays in your browser.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="https://canonlogic365.github.io/Home-learning/" target="_blank" rel="noopener noreferrer">Open live app</a><a class="btn btn-secondary btn-sm" href="https://canonlogic365.github.io/Home-learning/library.html" target="_blank" rel="noopener noreferrer">Open Library</a>
+          </div>
+          
+        </article>
+        <article class="card reveal">
+          <div class="device-frame accent-gold">
+            <div class="device-topbar">
+              <span>LIFE</span>
+              <span>PHONE</span>
+            </div>
+            <div>
+              <div class="device-title">Canon Fitness Pro</div>
+              <div class="device-chips"><span class="device-chip">Readiness Check</span><span class="device-chip">Smart Swaps</span><span class="device-chip">Offline PWA</span></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-teal">Live</span>
+            <span class="badge">Add to home screen (PWA)</span>
+          </div>
+          <p>Adaptive training with readiness and pain checks, swaps, deloads, habits, and nutrition.</p>
+          <div class="honest-note">General fitness tracking, not medical advice. Runs offline on your phone.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="https://canonlogic365.github.io/Canon-fitness/" target="_blank" rel="noopener noreferrer">Open live app</a>
+          </div>
+          
+        </article>
+        <article class="card reveal">
+          <div class="device-frame accent-teal">
+            <div class="device-topbar">
+              <span>LEARNING</span>
+              <span>PHONE</span>
+            </div>
+            <div>
+              <div class="device-title">Brain Gym</div>
+              <div class="device-chips"><span class="device-chip">11 Games</span><span class="device-chip">Daily 3-Game Set</span><span class="device-chip">Offline PWA</span></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-teal">Live</span>
+            <span class="badge">Add to home screen (PWA)</span>
+          </div>
+          <p>11 adaptive brain games with a daily 3-game workout and personal profile.</p>
+          <div class="honest-note">Honest note built right into the app: brain games are fun practice, not a magic IQ boost.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="https://canonlogic365.github.io/Brain-Gym/" target="_blank" rel="noopener noreferrer">Open live app</a>
+          </div>
+          
+        </article>
+        <article class="card reveal">
+          <div class="device-frame accent-gold">
+            <div class="device-topbar">
+              <span>LIFE</span>
+              <span>PHONE</span>
+            </div>
+            <div>
+              <div class="device-title">FoodSpace</div>
+              <div class="device-chips"><span class="device-chip">Recipe Vault</span><span class="device-chip">Cook Mode Timers</span><span class="device-chip">Offline PWA</span></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-teal">Live</span>
+            <span class="badge">Add to home screen (PWA)</span>
+          </div>
+          <p>Kitchen companion with recipe search, versioned Recipe Vault, Cook Mode timers, and Cook Log.</p>
+          <div class="honest-note">Uses public recipe search plus your own saved vault in browser storage.</div>
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="https://canonlogic365.github.io/FoodSpace-/" target="_blank" rel="noopener noreferrer">Open live app</a>
+          </div>
+          
+        </article>
+        <article class="card reveal">
+          <div class="device-frame accent-gold">
+            <div class="device-topbar">
+              <span>TOOLS</span>
+              <span>LAPTOP</span>
+            </div>
+            <div>
+              <div class="device-title">Canon Tax Guide</div>
+              <div class="device-chips"><span class="device-chip">On-Device Only</span><span class="device-chip">Line Sources</span><span class="device-chip">In Review</span></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-gold">Preview (in review)</span>
+            
+          </div>
+          <p>On-device Form 1040 walkthrough explaining where every line comes from.</p>
+          <div class="honest-note">Educational only, not tax advice. 2026 numbers use IRS draft instructions.</div>
+          <div class="card-footer">
+            <a class="btn btn-secondary btn-sm" href="./products/tax-guide/index.html">See preview</a>
+          </div>
+          
+        </article>
+        <article class="card reveal">
+          <div class="device-frame accent-teal">
+            <div class="device-topbar">
+              <span>TOOLS</span>
+              <span>LAPTOP</span>
+            </div>
+            <div>
+              <div class="device-title">Verba Detect</div>
+              <div class="device-chips"><span class="device-chip">No Account</span><span class="device-chip">Quick Clean</span><span class="device-chip">In Review</span></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-gold">Preview (in review)</span>
+            
+          </div>
+          <p>Highlights machine-sounding phrasing and cleans drafts into plain human voice.</p>
+          <div class="honest-note">Pattern guess, never proof of authorship. Scores capped 5 to 95.</div>
+          <div class="card-footer">
+            <a class="btn btn-secondary btn-sm" href="./products/verba-detect/index.html">See preview</a>
+          </div>
+          
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Watch a Real Workflow -->
+    <section class="section">
+      <div class="container">
+        <div class="grid-2" style="align-items: center;">
+          <div class="reveal">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Watch a real workflow</div>
+            <h2>See how a Canon runs before you ask for anything.</h2>
+            <p>No staged demos and no cut corners. Videos load only when you tap play so the page stays fast on mobile data.</p>
+            <div class="btn-group">
+              <a class="btn btn-primary" href="./workflows/index.html">All workflow videos</a>
+              <a class="btn btn-secondary" href="https://www.youtube.com/@CanonLogic-w3w" data-site-youtube target="_blank" rel="noopener noreferrer">Open YouTube channel</a>
+            </div>
+          </div>
+          <div>
+        <article class="card reveal">
+                    <div class="video-facade" role="button" tabindex="0" data-youtube-id="qnuMs94FUkA" data-youtube-title="Practical AI for Non-Coders: My Real Workflow, Unedited" aria-label="Play video: Practical AI for Non-Coders: My Real Workflow, Unedited">
+            <img src="https://i.ytimg.com/vi/qnuMs94FUkA/hqdefault.jpg" alt="Video thumbnail for Practical AI for Non-Coders: My Real Workflow, Unedited" loading="lazy" width="480" height="360">
+            <span class="video-play-btn" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"></polygon></svg>
+            </span>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-teal">Learning AI</span>
+            <span class="badge">Full walkthrough</span>
+          </div>
+          <h3>Practical AI for Non-Coders: My Real Workflow, Unedited</h3>
+          <p>Watch a real Canon workflow from start to finish with zero edits, showing how a non-coder structures a task and checks the output.</p>
+          <ul class="chapter-list"><li>Framing a real problem</li><li>Running a structured Canon</li><li>Checking what AI got wrong</li></ul>
+        </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. How It Works -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> How it works</div>
+          <h2>Simple access, zero pressure.</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card reveal">
+            <h3>1. Try what is live</h3>
+            <p style="margin: 0;">Open the free browser apps in Canon Lab or watch an unedited workflow video first.</p>
+          </div>
+          <div class="card reveal">
+            <h3>2. Request access or book 20 minutes</h3>
+            <p style="margin: 0;">Ask for early access to any tool by email, or book a free 20-minute consultation to talk through one real bottleneck.</p>
+          </div>
+          <div class="card reveal">
+            <h3>3. Optional direct checkout later</h3>
+            <p style="margin: 0;">When paid masterclasses or workflow packs open, checkout links appear right on the product cards. Paid files never sit in public code.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Honesty Block -->
+    <section class="section">
+      <div class="container">
+        <div class="honesty-box reveal" data-honesty-switcher>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> What AI can't do for you</div>
+          <h2>Every tool here comes with plain limits.</h2>
+          <p>Pick any product to see both sides clearly: what it helps with and where it stops.</p>
+          <div class="need-pills" role="group" aria-label="Select product limits">
+            <button class="pill-btn" type="button" data-honesty-slug="canon-os" aria-pressed="true">Canon Logic OS</button>
+            <button class="pill-btn" type="button" data-honesty-slug="masterclass" aria-pressed="false">AI Masterclass</button>
+            <button class="pill-btn" type="button" data-honesty-slug="teks-lab" aria-pressed="false">TEKS Home Learning Lab</button>
+            <button class="pill-btn" type="button" data-honesty-slug="tax-guide" aria-pressed="false">Canon Tax Guide</button>
+            <button class="pill-btn" type="button" data-honesty-slug="verba-detect" aria-pressed="false">Verba Detect</button>
+          </div>
+          <div class="honesty-cols">
+            <div class="honesty-col">
+              <h3 style="color: var(--teal);">What it does</h3>
+              <ul data-honesty-does>
+                <li>Organizes recurring daily workflows into one launcher</li>
+                <li>Connects planning, writing, learning, and finance tools</li>
+                <li>Keeps your prompts consistent instead of starting from blank chats</li>
+              </ul>
+            </div>
+            <div class="honesty-col">
+              <h3 style="color: var(--gold);">What it doesn't</h3>
+              <ul data-honesty-doesnt>
+                <li>Does not run without a Claude account</li>
+                <li>Does not replace your own judgment or review before sending messages</li>
+                <li>Does not auto-connect to private bank or email accounts without you</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Get Access / Book 20 Minutes CTA -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="card reveal" style="padding: 36px; border-color: var(--border-strong); text-align: center; align-items: center;">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Start with one conversation</div>
+          <h2>Want access to a tool or a free 20-minute walkthrough?</h2>
+          <p style="max-width: 56ch;">Tell me what you are trying to get done. I reply personally within 2 business days, with no automated sales sequences.</p>
+          <div class="btn-group" style="justify-content: center;">
+            <a class="btn btn-primary" href="./contact/index.html">Request access by email</a>
+            <a class="btn btn-secondary" href="./contact/index.html?product=consultation">Book 20 minutes (free)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="./index.html" style="margin-bottom: 12px;">
+            <span class="brand-mark" aria-hidden="true">CL</span>
+            <span>Canon Logic Company</span>
+          </a>
+          <p style="max-width: 40ch; font-size: 0.92rem;">Personal AI for people who don't code. Practical browser tools, printable learning labs, and calm workflows built for real life.</p>
+          <p style="font-size: 0.84rem; color: var(--text-subtle);">Built with Claude and Grok. Every tool and page is directed and reviewed by a human before it goes live.</p>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">Explore</h3>
+          <ul class="footer-links">
+            <li><a href="./products/index.html">Products &amp; Tools</a></li>
+            <li><a href="./apps/index.html">Canon Lab (Live Apps)</a></li>
+            <li><a href="./workflows/index.html">Workflow Videos</a></li>
+            <li><a href="./about/index.html">About Jonathon</a></li>
+            <li><a href="./contact/index.html">Contact &amp; Free Consult</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">Connect</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.youtube.com/@CanonLogic-w3w" data-site-youtube target="_blank" rel="noopener noreferrer">YouTube Channel</a></li>
+            <li><a href="https://github.com/canonlogic365" target="_blank" rel="noopener noreferrer">GitHub (canonlogic365)</a></li>
+            <li><a href="./contact/index.html" data-site-email>Email via Contact Page</a></li>
+            <li><a href="./privacy/index.html">Privacy Note</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Canon Logic Company LLC. All rights reserved.</span>
+        <span>TEKS learning tools are not affiliated with the Texas Education Agency (TEA).</span>
+      </div>
+    </div>
+  </footer>
+
+  <a class="btn btn-primary mobile-fab" href="./contact/index.html">Talk to me</a>
+  <script src="./assets/js/site.js" defer></script>
+</body>
+</html>
