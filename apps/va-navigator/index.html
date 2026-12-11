@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canon VA Navigator | Plain-English Map to VA.gov</title>
+  <meta name="description" content="Free, offline-first plain-English navigator for VA.gov forms, document checklists, 38 CFR Part 4 terminology, and free VA-accredited VSO links. Independent educational tool, not affiliated with the U.S. Department of Veterans Affairs.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="trust-strip">
+    <div class="wrap trust-inner">
+      <span><strong>Independent Educational Tool:</strong> Not affiliated with the U.S. Department of Veterans Affairs (VA). Not legal or medical advice.</span>
+      <span><strong>Zero-PII Privacy:</strong> Runs 100% locally in your browser. Nothing is ever sent to a server.</span>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <div class="brand-row">
+        <div class="brand-badge" aria-hidden="true">VA</div>
+        <div>
+          <h1 class="brand-title">Canon VA Navigator</h1>
+          <p class="brand-sub">Plain-English Map to VA.gov, Forms &amp; Free Accredited VSOs</p>
+        </div>
+      </div>
+      <div class="header-tools">
+        <button id="privateToggle" class="chip-btn" type="button" aria-pressed="false" title="When on, nothing is saved to browser storage">Private Session</button>
+        <button id="themeToggle" class="chip-btn" type="button" aria-pressed="false">Dark Mode</button>
+        <button id="clearDataBtn" class="chip-btn" type="button">Clear Local Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="nav-tabs" role="tablist" aria-label="VA Navigator tools">
+      <button class="nav-tab" role="tab" aria-selected="true" data-tab="router">1. What Do You Need?</button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="checklist">2. Before You File</button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="statement">3. Statement Prep</button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="decoder">4. Terms &amp; 38 CFR</button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="vso">5. Free VSO Help</button>
+    </nav>
+
+    <!-- TAB 1: 7-Door Plain-English Router -->
+    <section class="panel is-active" id="panel-router" role="tabpanel">
+      <div class="panel-head">
+        <h2>What Are You Trying To Do on VA.gov?</h2>
+        <p>Pick your goal below to jump straight to the verified official VA.gov page, exact form number, required documents, and step-by-step path.</p>
+      </div>
+      <div class="door-grid" id="doorGrid"></div>
+      <div class="route-card" id="routeDetail"></div>
+    </section>
+
+    <!-- TAB 2: Before You File Evidence Checklist -->
+    <section class="panel" id="panel-checklist" role="tabpanel">
+      <div class="panel-head">
+        <h2>Before You File: Evidence &amp; Pre-Flight Checklist</h2>
+        <p>Check off documents before opening VA Form 21-526EZ (130+ branching screens online) so you do not stall mid-application. Saved locally on this device only.</p>
+      </div>
+      <div id="checklistItems"></div>
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="printChecklistBtn">Print / Save PDF</button>
+        <a class="btn-secondary" href="https://www.va.gov/disability/how-to-file-claim/" target="_blank" rel="noopener noreferrer">Open Official VA.gov Filing Page</a>
+      </div>
+    </section>
+
+    <!-- TAB 3: Local-Only Statement Prep Workbench (21-4138) -->
+    <section class="panel" id="panel-statement" role="tabpanel">
+      <div class="panel-head">
+        <h2>Personal / Lay Statement Organizer (VA Form 21-4138 Prep)</h2>
+        <p>Organize your own honest timeline and daily-life impact in plain English before transferring to official VA Form 21-4138 or reviewing with a free VA-accredited VSO.</p>
+      </div>
+
+      <div class="warn-banner" role="alert">
+        <strong>Privacy &amp; Honesty Notice:</strong> Do NOT enter your Social Security Number (SSN), VA File Number, or date of birth here. Describe only your real, truthful experiences in your own words. All text stays strictly inside your browser and is never transmitted.
+      </div>
+
+      <div class="field-group">
+        <label for="stCondition">1. Condition or Topic (Example: Right knee pain, tinnitus)</label>
+        <input id="stCondition" type="text" placeholder="Enter the condition you are describing">
+      </div>
+      <div class="field-group">
+        <label for="stEvent">2. In-Service Event, Injury, or Onset Timeline</label>
+        <textarea id="stEvent" placeholder="When and where did symptoms first begin during or after service? Keep dates and events factual."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="stFrequency">3. Current Symptoms, Frequency &amp; Severity</label>
+        <textarea id="stFrequency" placeholder="How often do symptoms happen (daily, weekly, flare-ups) and what do they feel like?"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="stImpact">4. Daily Life &amp; Work Functional Impact</label>
+        <textarea id="stImpact" placeholder="How does this affect sleep, walking, lifting, focus, family life, or work tasks?"></textarea>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="copyStatementBtn">Copy Plain-Text Draft</button>
+        <button type="button" class="btn-secondary" id="printStatementBtn">Print / Save PDF</button>
+        <a class="btn-secondary" href="https://www.va.gov/forms/21-4138/" target="_blank" rel="noopener noreferrer">Get Official VA Form 21-4138</a>
+        <a class="btn-secondary" href="https://www.va.gov/forms/21-10210/" target="_blank" rel="noopener noreferrer">Buddy Statement Form 21-10210</a>
+      </div>
+      <div id="copyStatus" style="font-weight:700;font-size:0.88rem;color:var(--teal);min-height:20px;"></div>
+      <div class="preview-box" id="statementPreview"></div>
+    </section>
+
+    <!-- TAB 4: VA Terms & 38 CFR Part 4 Educational Decoder -->
+    <section class="panel" id="panel-decoder" role="tabpanel">
+      <div class="panel-head">
+        <h2>VA Terms, DBQs &amp; 38 CFR Part 4 Decoder</h2>
+        <p>Plain-English explanations of common VA terms and public federal rating concepts. Educational reference only; does not predict ratings or replace medical/legal advice.</p>
+      </div>
+      <div class="field-group">
+        <label for="glossFilter">Filter terms</label>
+        <input id="glossFilter" type="search" placeholder="Type a keyword like DBQ, Intent to File, 38 CFR, VSO, or C&amp;P...">
+      </div>
+      <div class="gloss-grid" id="glossGrid"></div>
+    </section>
+
+    <!-- TAB 5: Free VA-Accredited VSO Finder -->
+    <section class="panel" id="panel-vso" role="tabpanel">
+      <div class="panel-head">
+        <h2>Get Free Help From a VA-Accredited VSO</h2>
+        <p>Under federal law (38 U.S.C. § 5901 and 38 CFR § 14.636), nobody may charge a fee to help prepare an initial VA claim. Accredited Veterans Service Organizations (VSOs) help for free.</p>
+      </div>
+      <div class="gloss-grid" id="vsoGrid"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p><strong>Non-Affiliation &amp; Legal Notice:</strong> Canon VA Navigator is an independent educational and navigation tool created by Canon Logic Company LLC. It is <strong>not affiliated with, endorsed by, or connected to the U.S. Department of Veterans Affairs (VA)</strong>. It does not provide legal advice, medical advice, or VA-accredited claims representation under 38 CFR Part 14 / 38 U.S.C. § 5901–5904. For individualized claim preparation or representation, always work with a free VA-accredited VSO or accredited representative.</p>
+      <p><strong>Privacy &amp; AI Disclosure:</strong> Built with AI-assisted design. All checklists and statement drafts run 100% locally in your browser with zero remote storage, zero accounts, and zero PII/PHI transmission. All official VA.gov and eCFR links verified on 2026-12-11.</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
