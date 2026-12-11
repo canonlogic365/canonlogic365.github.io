@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grade 4 ELAR Studio | Texas TEKS Reading &amp; Writing Lab</title>
+  <meta name="description" content="Hands-on Grade 4 English Language Arts and Reading studio aligned to Texas TEKS 19 TAC 110.6. Built for ages 9 to 10 with bite-sized interactive labs and Parent Helper notes.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <div class="brand-row">
+        <div class="brand-badge" aria-hidden="true">4R</div>
+        <div>
+          <h1 class="brand-title">Grade 4 ELAR Studio</h1>
+          <p class="brand-sub">Texas TEKS 19 TAC 110.6 (Not affiliated with TEA)</p>
+        </div>
+      </div>
+      <div class="header-tools">
+        <button class="chip-btn" type="button" id="focusToggle" aria-pressed="false">Calm Focus</button>
+        <button class="chip-btn" type="button" id="themeToggle" aria-pressed="false">Dark Mode</button>
+        <button class="chip-btn" type="button" id="resetProgress">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Bite-sized Progress Strip -->
+    <section class="progress-card" aria-label="Learning progress">
+      <div class="progress-track">
+        <div class="progress-label">
+          <span>Your Studio Progress</span>
+          <span id="progressCount">0 / 5 labs completed</span>
+        </div>
+        <div class="bar-outer"><div class="bar-fill" id="progressBar"></div></div>
+      </div>
+      <div id="starsEarned" style="font-weight: 800; color: var(--gold); font-size: 0.95rem;">0 checks earned</div>
+    </section>
+
+    <!-- 5 Tactile Lab Tabs -->
+    <nav class="lab-nav" role="tablist" aria-label="Grade 4 ELAR Labs">
+      <button class="lab-tab" type="button" role="tab" aria-selected="true" data-tab="wordlab" id="tab-wordlab">
+        <span class="tab-se">4.3C &amp; 4.2B(vi)</span>
+        <span class="tab-name">1. Word Lab</span>
+      </button>
+      <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="inference" id="tab-inference">
+        <span class="tab-se">4.6F &amp; 4.3B</span>
+        <span class="tab-name">2. Clue Detective</span>
+      </button>
+      <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="plot" id="tab-plot">
+        <span class="tab-se">4.8C &amp; 4.8A</span>
+        <span class="tab-name">3. Plot Mountain</span>
+      </button>
+      <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="craft" id="tab-craft">
+        <span class="tab-se">4.10D &amp; 4.10E</span>
+        <span class="tab-name">4. Craft Studio</span>
+      </button>
+      <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="mechanic" id="tab-mechanic">
+        <span class="tab-se">4.11C &amp; 4.11D</span>
+        <span class="tab-name">5. Sentence Mechanic</span>
+      </button>
+    </nav>
+
+    <!-- LAB 1: Word Lab -->
+    <section class="lab-panel is-active" id="panel-wordlab" role="tabpanel" aria-labelledby="tab-wordlab">
+      <div class="panel-head">
+        <div>
+          <h2>Word Lab: Root, Affix &amp; Suffix Transformer</h2>
+          <p>Snap word parts together to unlock meaning, then watch base-word spelling rules transform live.</p>
+        </div>
+        <span class="se-pill">TEKS 4.3(C), 4.2(B)(vi)</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note: Word Parts &amp; Suffix Traps</summary>
+        <p><strong>What kids learn:</strong> Fourth graders break multisyllabic words into prefixes, Greek/Latin roots (like <em>auto</em> = self, <em>graph</em> = write, <em>meter</em> = measure), and suffixes. <strong>Common mistake:</strong> Writing <em>hopeing</em> instead of <em>hoping</em> (drop final e), <em>carryed</em> instead of <em>carried</em> (change y to i), or <em>runing</em> instead of <em>running</em> (double final consonant).</p>
+      </details>
+
+      <div class="workbench">
+        <h3>Part A: Snap a Prefix/Root + Root/Suffix</h3>
+        <p style="margin: 0 0 8px; color: var(--ink-muted);">Challenge: <strong id="wordChallengePrompt">Build a word that means "a person's own written signature."</strong></p>
+        <div class="snap-stage">
+          <div class="snap-slot" id="slotPart1">Pick part 1</div>
+          <span style="font-weight: 900; font-size: 1.2rem;">+</span>
+          <div class="snap-slot" id="slotPart2">Pick part 2</div>
+          <span style="font-weight: 900; font-size: 1.2rem;">=</span>
+          <div class="snap-slot" id="slotResult" style="background: var(--gold-soft); min-width: 120px;">?</div>
+        </div>
+        <div class="tile-row" id="part1Tiles"></div>
+        <div class="tile-row" id="part2Tiles"></div>
+        <div class="tile-row">
+          <button class="chip-btn" type="button" id="checkWordBuild">Check Word</button>
+          <button class="chip-btn" type="button" id="nextWordChallenge">Next Word</button>
+        </div>
+        <div class="feedback" id="wordFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="workbench">
+        <h3>Part B: Base-Word Spelling Transformer (4.2B(vi))</h3>
+        <p style="margin: 0 0 8px; color: var(--ink-muted);">Pick a word pair, then tap the exact spelling rule to transform it:</p>
+        <div class="tile-row" id="suffixPairs"></div>
+        <div class="snap-stage" id="suffixStage">
+          <span id="suffixEquation" style="font-size: 1.15rem; font-weight: 800;">hope + ing = ?</span>
+        </div>
+        <div class="tile-row" id="suffixRuleBtns">
+          <button class="tile" type="button" data-rule="drop-e">Drop final e</button>
+          <button class="tile" type="button" data-rule="y-to-i">Change y to i</button>
+          <button class="tile" type="button" data-rule="double">Double final consonant</button>
+        </div>
+        <div class="feedback" id="suffixFeedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- LAB 2: Inference Detective -->
+    <section class="lab-panel" id="panel-inference" role="tabpanel" aria-labelledby="tab-inference">
+      <div class="panel-head">
+        <div>
+          <h2>Inference Detective: Highlight the Clue</h2>
+          <p>Tap the exact sentence in the passage that proves the answer. No guessing without text evidence.</p>
+        </div>
+        <span class="se-pill">TEKS 4.6(F), 4.3(B), 4.7(C)</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note: Inference Needs Proof</summary>
+        <p><strong>What kids learn:</strong> An inference combines clues in the text with what the reader already knows. <strong>Common mistake:</strong> Jumping to a guess without pointing to the text. Ask your child: <em>"Which exact words in the story made you think that?"</em></p>
+      </details>
+
+      <div class="workbench">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+          <strong id="caseLabel">Case 1 of 3 (Inference 4.6F)</strong>
+          <div class="tile-row" style="margin: 0;">
+            <button class="chip-btn" type="button" data-case="0" aria-pressed="true">Case 1</button>
+            <button class="chip-btn" type="button" data-case="1" aria-pressed="false">Case 2</button>
+            <button class="chip-btn" type="button" data-case="2" aria-pressed="false">Case 3 (Context Clue)</button>
+          </div>
+        </div>
+        <p id="caseQuestion" style="font-weight: 800; font-size: 1.02rem; margin: 0 0 12px;"></p>
+        <div class="passage-box" id="passageBox"></div>
+        <div class="feedback" id="clueFeedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- LAB 3: Plot Mountain Rollercoaster -->
+    <section class="lab-panel" id="panel-plot" role="tabpanel" aria-labelledby="tab-plot">
+      <div class="panel-head">
+        <div>
+          <h2>Plot Mountain Rollercoaster &amp; Theme Check</h2>
+          <p>Tap a story beat, then tap its station on the mountain to move the climber from Rising Action to Resolution.</p>
+        </div>
+        <span class="se-pill">TEKS 4.8(C), 4.8(A)</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note: Climax vs. Ending &amp; Theme vs. Topic</summary>
+        <p><strong>Common mistake 1:</strong> Kids often think the <em>climax</em> is the very last sentence. Remind them the climax is the turning point where the main problem peaks. <strong>Common mistake 2:</strong> A <em>topic</em> is one word ("courage"), while a <em>theme</em> is a full life lesson ("Asking for help takes courage too").</p>
+      </details>
+
+      <div class="workbench">
+        <h3>Story: The Science Fair Solar Car</h3>
+        <div class="mountain-wrap">
+          <svg class="mountain-svg" viewBox="0 0 640 240" role="img" aria-label="Interactive Plot Mountain diagram with four stations">
+            <path d="M 30 210 L 175 135 L 330 42 L 475 140 L 610 198" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="station-node" data-station="0" tabindex="0" role="button" aria-label="Station 1: Rising Action">
+              <circle cx="175" cy="135" r="20" fill="var(--surface)" stroke="var(--primary)" stroke-width="4" id="node-0"/>
+              <text x="175" y="140" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">1</text>
+              <text x="175" y="175" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">Rising Action</text>
+            </g>
+            <g class="station-node" data-station="1" tabindex="0" role="button" aria-label="Station 2: Climax">
+              <circle cx="330" cy="42" r="22" fill="var(--surface)" stroke="var(--gold)" stroke-width="4" id="node-1"/>
+              <text x="330" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">2</text>
+              <text x="330" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">Climax</text>
+            </g>
+            <g class="station-node" data-station="2" tabindex="0" role="button" aria-label="Station 3: Falling Action">
+              <circle cx="475" cy="140" r="20" fill="var(--surface)" stroke="var(--teal)" stroke-width="4" id="node-2"/>
+              <text x="475" y="145" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">3</text>
+              <text x="475" y="180" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">Falling Action</text>
+            </g>
+            <g class="station-node" data-station="3" tabindex="0" role="button" aria-label="Station 4: Resolution">
+              <circle cx="595" cy="194" r="20" fill="var(--surface)" stroke="var(--success)" stroke-width="4" id="node-3"/>
+              <text x="595" y="199" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">4</text>
+              <text x="580" y="230" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">Resolution</text>
+            </g>
+            <g id="climberMarker" transform="translate(30, 195)">
+              <circle cx="0" cy="0" r="11" fill="var(--gold)" stroke="#162136" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <p style="margin: 0 0 8px; font-weight: 700;">1) Tap a story beat below, then 2) tap its station number on the mountain:</p>
+        <div class="tile-row" id="beatTiles"></div>
+        <div class="feedback" id="plotFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="workbench">
+        <h3>Quick Theme vs. Topic Check (4.8A)</h3>
+        <p style="margin: 0 0 8px; color: var(--ink-muted);">Which card is a real <strong>Theme</strong> (a full life lesson) rather than a 1-word topic?</p>
+        <div class="tile-row" id="themeTiles">
+          <button class="tile" type="button" data-theme-choice="topic">Teamwork</button>
+          <button class="tile" type="button" data-theme-choice="theme">Listening to a teammate's idea can solve a problem you could not fix alone.</button>
+          <button class="tile" type="button" data-theme-choice="detail">The solar car used two plastic wheels.</button>
+        </div>
+        <div class="feedback" id="themeFeedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- LAB 4: Author's Craft Studio -->
+    <section class="lab-panel" id="panel-craft" role="tabpanel" aria-labelledby="tab-craft">
+      <div class="panel-head">
+        <div>
+          <h2>Author's Craft Studio: POV Flipper &amp; Figurative Language</h2>
+          <p>Switch a scene between First-Person and Third-Person POV, then sort vivid craft cards.</p>
+        </div>
+        <span class="se-pill">TEKS 4.10(D), 4.10(E)</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note: Point of View &amp; Craft Devices</summary>
+        <p><strong>What kids learn:</strong> First-person narrators are inside the story using <em>I, me, my, we</em>. Third-person narrators tell about characters using <em>he, she, they</em>. In poetry and prose, kids also spot <strong>simile</strong> (uses <em>like</em> or <em>as</em>), <strong>metaphor</strong> (direct comparison), <strong>personification</strong> (human actions for non-human things), and <strong>alliteration</strong> (repeated starting sounds).</p>
+      </details>
+
+      <div class="workbench">
+        <h3>Part A: Live Point-of-View Flipper (4.10E)</h3>
+        <div class="tile-row">
+          <button class="chip-btn" type="button" id="povFirst" aria-pressed="true">First-Person POV</button>
+          <button class="chip-btn" type="button" id="povThird" aria-pressed="false">Third-Person POV</button>
+        </div>
+        <div class="passage-box" id="povDisplay" style="margin-bottom: 8px;"></div>
+        <p id="povExplain" style="margin: 0; font-size: 0.9rem; color: var(--ink-muted);"></p>
+      </div>
+
+      <div class="workbench">
+        <h3>Part B: Figurative Language &amp; Sound Sorter (4.10D)</h3>
+        <p style="margin: 0 0 8px;">Current line: <strong id="craftCardText"></strong></p>
+        <div class="tile-row" id="craftBuckets">
+          <button class="tile" type="button" data-device="simile">Simile</button>
+          <button class="tile" type="button" data-device="metaphor">Metaphor</button>
+          <button class="tile" type="button" data-device="personification">Personification</button>
+          <button class="tile" type="button" data-device="alliteration">Alliteration</button>
+        </div>
+        <div class="feedback" id="craftFeedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- LAB 5: Sentence Mechanic -->
+    <section class="lab-panel" id="panel-mechanic" role="tabpanel" aria-labelledby="tab-mechanic">
+      <div class="panel-head">
+        <div>
+          <h2>Sentence Mechanic: Repair Bench</h2>
+          <p>Pick the right grammar wrench to fix comma splices, irregular past-tense verbs, and dialogue punctuation.</p>
+        </div>
+        <span class="se-pill">TEKS 4.11(C), 4.11(D)</span>
+      </div>
+
+      <details class="parent-box">
+        <summary>Parent Helper Note: Compound Sentences &amp; Irregular Verbs</summary>
+        <p><strong>Common mistake:</strong> Joining two complete sentences with only a comma (a comma splice) or forgetting the comma before <em>and, but, so</em>. Also watch irregular past-tense verbs like <em>brought</em> (not <em>bringed</em>) and <em>caught</em> (not <em>catched</em>).</p>
+      </details>
+
+      <div class="workbench">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+          <strong id="repairLabel">Repair 1 of 4</strong>
+          <button class="chip-btn" type="button" id="nextRepairBtn">Next Sentence</button>
+        </div>
+        <p id="repairBug" style="margin: 0 0 8px; color: var(--ink-muted); font-size: 0.9rem;"></p>
+        <div class="broken-sentence" id="brokenSentence"></div>
+        <div class="tile-row" id="repairTools"></div>
+        <div class="feedback" id="repairFeedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Lead4ward Academic Vocabulary Flip Deck -->
+    <section class="lab-panel is-active" style="display: block;" aria-label="Academic vocabulary flashcards">
+      <div class="panel-head" style="margin-bottom: 10px;">
+        <div>
+          <h2>Grade 4 Academic Vocabulary Flip Deck</h2>
+          <p>Verified terms from Lead4ward Grade 4 ELAR. Tap any card to flip.</p>
+        </div>
+        <span class="se-pill">Lead4ward ELAR Vocab</span>
+      </div>
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p style="margin: 0 0 6px;"><strong>Standards Alignment:</strong> Aligned to Texas Essential Knowledge and Skills (TEKS), 19 TAC Chapter 110.6 (Grade 4 ELAR) and Lead4ward Grade 4 resources. <strong>Not affiliated with the Texas Education Agency (TEA).</strong></p>
+      <p style="margin: 0;"><strong>AI Disclosure:</strong> Built with AI (Claude and Grok) under human direction and review. Progress stays locally in your browser with no accounts or tracking.</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
