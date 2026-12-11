@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Canon MIL-DECODER v2.0 | Army E-5 to E-6 Advancement Companion</title>
-<meta name="description" content="Personal, offline-first Army E-5 to E-6 advancement and daily mission companion. Not affiliated with the DoD or U.S. Army.">
+<title>Canon MIL-DECODER v3.0 | Army NCO Advancement &amp; Personal Operations</title>
+<meta name="description" content="Personal, offline-first Army SGT to SSG advancement and NCO personal operations companion. Not affiliated with the DoD or U.S. Army.">
 <meta name="theme-color" content="#0B1424">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
 
 <header class="top">
   <div class="wrap">
-    <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><div>MIL-DECODER <span class="chip gold" style="font-size:.7rem;padding:0 7px">v2.0</span><small>Army E-5 to E-6 advancement + daily mission</small></div></div>
+    <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><div>MIL-DECODER <span class="chip gold" style="font-size:.7rem;padding:0 7px">v3.0</span><small>NCO advancement + personal operations</small></div></div>
     <div class="spacer"></div>
     <button class="btn sm sos" id="btnSupport" type="button" aria-label="Open support resources">&#9829; <span class="lbl">Support</span></button>
     <button class="btn sm" id="btnTheme" type="button" aria-label="Toggle light or dark mode">&#9680; <span class="lbl">Theme</span></button>
@@ -30,7 +30,7 @@
 
 <div class="banner" id="opsec" role="note">
   <div class="wrap">
-    <p><b>100% Personal &amp; Offline-First.</b> <span class="full">Never enter CUI, classified info, SSNs, or unit operational movements. Educational planning tool, not affiliated with the DoD or U.S. Army. Always confirm final actions with your leadership, IPPS-A, and official Army publications.</span><span class="short"> Tap &ldquo;Details&rdquo; for the full notice.</span></p>
+    <p><b>OPSEC: Personal &amp; Offline-First.</b> <span class="full">Never enter classified information, CUI, sensitive PII (SSNs, DOD ID numbers, medical or legal details), names of other Soldiers, or unit missions, locations, or movements. Data stays on this device only. Educational planning tool, not affiliated with the DoD or U.S. Army; it does not certify training or replace official systems. Confirm official actions with your leadership, IPPS-A, and current Army publications.</span><span class="short"> Tap &ldquo;Details&rdquo; for the full notice.</span></p>
     <button class="btn sm" id="btnBannerMore" type="button" aria-expanded="true">Compact</button>
     <button class="btn sm" id="btnBannerClose" type="button" aria-label="Dismiss notice">&times;</button>
   </div>
@@ -50,7 +50,7 @@
         <div class="grid g3">
           <label class="f">Soldier name / call sign (optional)<input type="text" data-path="profile.name" maxlength="40" autocomplete="off"></label>
           <label class="f">Rank / Branch<input type="text" value="E-5 SGT, U.S. Army" disabled></label>
-          <label class="f">MOS<input type="text" data-path="profile.mos" maxlength="12" placeholder="e.g. 68W" autocomplete="off"></label>
+          <label class="f">MOS<input type="text" data-path="profile.mos" maxlength="12" placeholder="e.g. 88M" autocomplete="off"></label>
           <label class="f">Date of rank (starts TIG)<input type="date" data-path="profile.dor"></label>
           <label class="f">Pay entry base date (starts TIS)<input type="date" data-path="profile.pebd"></label>
           <label class="f">Target board date<input type="date" data-path="profile.board"></label>
@@ -66,69 +66,190 @@
 
 <nav class="tabs" aria-label="Modules">
   <div class="wrap" role="tablist" id="tablist">
-    <button role="tab" id="t-mission" aria-controls="tab-mission" aria-selected="true">Mission</button>
-    <button role="tab" id="t-promo" aria-controls="tab-promo" aria-selected="false">E-5 &rarr; E-6</button>
-    <button role="tab" id="t-board" aria-controls="tab-board" aria-selected="false">Mock Board</button>
-    <button role="tab" id="t-bullets" aria-controls="tab-bullets" aria-selected="false">Bullets</button>
-    <button role="tab" id="t-edu" aria-controls="tab-edu" aria-selected="false">Education &amp; Career</button>
+    <button role="tab" id="t-home" aria-controls="tab-home" aria-selected="true">Daily Hub</button>
+    <button role="tab" id="t-admin" aria-controls="tab-admin" aria-selected="false">Admin</button>
+    <button role="tab" id="t-regs" aria-controls="tab-regs" aria-selected="false">Regulations</button>
+    <button role="tab" id="t-promo" aria-controls="tab-promo" aria-selected="false">Promotion</button>
+    <button role="tab" id="t-lead" aria-controls="tab-lead" aria-selected="false">Leadership</button>
+    <button role="tab" id="t-perf" aria-controls="tab-perf" aria-selected="false">NCOER &amp; Bullets</button>
+    <button role="tab" id="t-train" aria-controls="tab-train" aria-selected="false">Training</button>
     <button role="tab" id="t-ready" aria-controls="tab-ready" aria-selected="false">Readiness</button>
   </div>
 </nav>
 
 <main id="main" class="wrap">
 
-<!-- 1. MISSION -->
-<section class="tab on" id="tab-mission" role="tabpanel" aria-labelledby="t-mission">
-  <h2>Daily Mission &amp; Morning Brief</h2>
-  <div class="grid g2">
-    <div class="card">
-      <div class="row sb"><h3>Today's Top 3 Priorities</h3><span class="chip" id="todayLbl"></span></div>
-      <ul class="list" id="top3"></ul>
-      <p class="tiny mut">Checkboxes reset each new day. Keep the wording short and personal.</p>
+<!-- 1. DAILY MISSION & ACCOUNTABILITY HUB -->
+<section class="tab on" id="tab-home" role="tabpanel" aria-labelledby="t-home">
+  <div class="row sb"><h2>Daily Mission &amp; Accountability Hub</h2><span class="chip gold" id="todayLbl"></span></div>
+  <div class="card legend">
+    <h3>Trust &amp; Verification Labels</h3>
+    <div class="grid g2 small">
+      <div><span class="lbl lbl-v">Verified Regulation</span> A current Army publication checked on the Army Publishing Directorate, with number, title, and link.</div>
+      <div><span class="lbl lbl-ai">AI Recommendation</span> A suggestion drafted with AI help. Use your judgment; it carries no authority.</div>
+      <div><span class="lbl lbl-pw">Proposed Workflow</span> A suggested process built from public doctrine and general NCO practice.</div>
+      <div><span class="lbl lbl-nlc">Needs Leadership Confirmation</span> Confirm with your leadership before you rely on it.</div>
     </div>
-    <div class="card">
-      <h3>Focus Blocks</h3>
-      <div class="row" style="align-items:center;gap:14px">
-        <div class="ring" id="ring" role="img" aria-label="Daily focus progress"></div>
-        <div style="flex:1;min-width:150px"><div class="kpi"><b id="blkTotal">0 / 0 min</b><span>logged vs. goals today</span></div></div>
-      </div>
-      <div id="blocks" class="grid" style="margin-top:10px"></div>
-    </div>
+    <div class="note warn" style="margin-top:10px"><b>Conditional hold:</b> workflows tied to actual assigned missions, recurring taskings, and completion requirements are not built in. Everything here is an adaptable framework until you confirm specifics with your leadership. <span class="lbl lbl-nlc">Needs Leadership Confirmation</span></div>
+  </div>
+
+  <h3 style="margin-top:16px">Morning Brief</h3>
+  <div class="grid g2" id="queues"></div>
+
+  <div class="card" id="eodCard">
+    <div class="row sb"><h3>End-of-Day Assessment</h3><span class="chip" id="eodStatus"></span></div>
+    <div class="tags" data-tags="pw"></div>
+    <p class="small mut">Mark each item Completed, Outstanding, or Deferred. When you close out the day, completed items are logged, and deferred items roll into tomorrow's queue (marked "rolled"). Readiness reminders reset daily.</p>
+    <div class="row" id="eodCounts" style="margin-bottom:8px"></div>
+    <ul class="list" id="eodList"></ul>
+    <label class="f" style="margin-top:10px">Daily reflection (2-3 lines: what went well, what to improve, what to ask tomorrow)<textarea id="eodRefl" rows="3" maxlength="600" placeholder="No names, unit details, or mission specifics."></textarea></label>
+    <div class="row" style="margin-top:10px"><button class="btn gold" id="eodClose" type="button">Close out today</button></div>
+  </div>
+
+  <div class="card">
+    <div class="row sb"><h3>Weekly Review</h3><button class="btn sm" id="wkCopy" type="button">Copy weekly review</button></div>
+    <div class="tags" data-tags="pw"></div>
+    <div id="wkReview"></div>
   </div>
 
   <div class="grid g2" style="margin-top:12px">
     <div class="card">
-      <div class="row sb"><h3>Quick-Capture Inbox</h3><span class="chip" id="inboxCount">0 open</span></div>
-      <form id="inboxForm" class="row" style="flex-wrap:nowrap"><input type="text" id="inboxText" placeholder="Capture a task, then Enter" maxlength="140" aria-label="New task" autocomplete="off"><button class="btn gold" type="submit">Add</button></form>
-      <ul class="list" id="inbox" style="margin-top:10px"></ul>
-      <div class="row" style="margin-top:10px"><button class="btn sm" id="inboxClear" type="button">Clear completed</button></div>
+      <h3>Brief Builder &amp; Calendar Alert</h3>
+      <p class="small mut">Builds a text brief from your lists. The .ics file adds a repeating daily alert to your phone calendar at your chosen time, and works offline.</p>
+      <div class="row" style="margin-bottom:8px"><label class="f" style="max-width:200px">Alert time<input type="time" data-path="profile.briefTime"></label></div>
+      <textarea id="briefText" rows="10" readonly aria-label="Generated morning brief"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn gold" id="briefBuild" type="button">Rebuild brief</button>
+        <button class="btn" id="briefCopy" type="button">Copy brief</button>
+        <button class="btn teal" id="briefIcs" type="button">Download .ics daily alert</button>
+      </div>
+      <p class="tiny mut">iPhone: open the downloaded file and tap Add All. The alert text is a snapshot, so re-download after big changes.</p>
     </div>
     <div class="card">
-      <h3>Weekly Mission Reset</h3>
-      <div id="weekly"></div>
-      <div class="row" style="margin-top:10px"><button class="btn teal" id="weekReset" type="button">Run weekly reset</button></div>
-      <p class="tiny mut">Reset clears completed inbox tasks and today's logged minutes, and saves a one-line weekly summary.</p>
+      <h3>iPhone Shortcuts Setup</h3>
+      <div class="tags" data-tags="pw"></div>
+      <ol class="steps-ol small">
+        <li>Open this app once in Safari while online, then tap Share, Add to Home Screen. After that it opens offline.</li>
+        <li>Open the <b>Shortcuts</b> app and tap the <b>Automation</b> tab, then <b>+</b> (New Automation).</li>
+        <li>Choose <b>Time of Day</b>, set your brief time, pick <b>Daily</b>, and select <b>Run Immediately</b>. Tap Next.</li>
+        <li>Choose <b>New Blank Automation</b>, tap <b>Add Action</b>, search for <b>Open URLs</b>, and paste the link below.</li>
+        <li>Tap Done. Each morning your phone opens straight to the Daily Hub.</li>
+      </ol>
+      <label class="f">Your app link<input type="text" id="scUrl" readonly></label>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="scCopy" type="button">Copy link</button></div>
+      <p class="tiny mut">Menu names can shift between iOS versions. Optional: add a second automation in the evening for the End-of-Day Assessment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ADMIN -->
+<section class="tab" id="tab-admin" role="tabpanel" aria-labelledby="t-admin" hidden>
+  <h2>Military Administrative Assistant</h2>
+  <div class="note">Drafting aid only. Never enter CUI, PII (SSNs, DOD ID numbers, medical or legal details), or operational information. Final format and content follow AR 25-50, your unit SOP, and your leadership.</div>
+
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <h3>AR 25-50 Memo Builder</h3>
+      <div class="tags"><span class="lbl lbl-v">Verified Regulation</span><span class="lbl lbl-pw">Proposed Workflow</span></div>
+      <p class="tiny mut">Structure follows <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1020633" target="_blank" rel="noopener">AR 25-50, Preparing and Managing Correspondence (10 Oct 2020)</a>. Check margins, fonts, and letterhead in the regulation and your unit template before signing.</p>
+      <form id="memoForm" class="grid" onsubmit="return false">
+        <div class="grid g2">
+          <label class="f">Organization (letterhead line)<input type="text" data-m="org" maxlength="80" placeholder="[ORGANIZATION NAME]"></label>
+          <label class="f">Street address<input type="text" data-m="addr1" maxlength="80" placeholder="[STREET ADDRESS]"></label>
+          <label class="f">City, state, ZIP<input type="text" data-m="addr2" maxlength="80" placeholder="[CITY, STATE ZIP]"></label>
+          <label class="f">Office symbol<input type="text" data-m="sym" maxlength="30" placeholder="[OFFICE SYMBOL]"></label>
+          <label class="f">Date<input type="date" data-m="date"></label>
+          <label class="f">MEMORANDUM FOR (RECORD, or addressee)<input type="text" data-m="forWho" maxlength="120"></label>
+          <label class="f">MEMORANDUM THRU (optional)<input type="text" data-m="thru" maxlength="120"></label>
+          <label class="f">SUBJECT<input type="text" data-m="subj" maxlength="120" placeholder="Short and specific"></label>
+        </div>
+        <label class="f">Paragraphs (one per line; start a line with "- " for a subparagraph)<textarea data-m="body" rows="6" placeholder="State the purpose and bottom line first.&#10;- Supporting detail&#10;Next main paragraph."></textarea></label>
+        <div class="grid g2">
+          <label class="f">POC phone or email (adds a POC paragraph)<input type="text" data-m="poc" maxlength="80" placeholder="optional"></label>
+          <label class="f">Enclosures (one per line)<textarea data-m="encl" rows="2"></textarea></label>
+          <label class="f">Signature name<input type="text" data-m="name" maxlength="40" placeholder="FIRST M. LAST"></label>
+          <label class="f">Rank, branch<input type="text" data-m="rank" maxlength="30"></label>
+          <label class="f">Duty title<input type="text" data-m="title" maxlength="60" placeholder="e.g. Squad Leader"></label>
+        </div>
+      </form>
+    </div>
+    <div class="card print-target" id="memoCard">
+      <h3>Memorandum Preview</h3>
+      <pre class="memo" id="memoOut" aria-live="polite"></pre>
+      <p class="tiny mut">Preview keeps Army memo spacing; on a phone, swipe sideways inside the box.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn gold" id="memoCopy" type="button">Copy text</button>
+        <button class="btn teal" id="memoPrint" type="button">Print</button>
+        <button class="btn" id="memoSave" type="button">Save draft</button>
+        <button class="btn sm" id="memoClear" type="button">New memo</button>
+      </div>
+      <h3 style="margin-top:14px">Saved drafts</h3>
+      <ul class="list" id="memoDrafts"></ul>
     </div>
   </div>
 
   <div class="card">
-    <h3>Morning Brief Builder</h3>
-    <p class="small mut">Builds a brief from your own data. The calendar file adds a daily alert on your phone at your chosen time, and works offline on iPhone and Android.</p>
-    <div class="row" style="margin-bottom:8px"><label class="f" style="max-width:200px">Alert time<input type="time" data-path="profile.briefTime"></label></div>
-    <textarea id="briefText" rows="10" readonly aria-label="Generated morning brief"></textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="btn gold" id="briefBuild" type="button">Rebuild brief</button>
-      <button class="btn" id="briefCopy" type="button">Copy brief</button>
-      <button class="btn teal" id="briefIcs" type="button">Download .ics daily alert</button>
+    <h3>Professional Correspondence Templates</h3>
+    <div class="tags" data-tags="ai pw"></div>
+    <div class="grid g2">
+      <div>
+        <label class="f">Template<select id="tplSel"><option value="ext">Suspense extension request</option><option value="status">Status update (BLUF)</option><option value="train">Training or school request</option></select></label>
+        <div id="tplFields" class="grid" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <pre class="memo" id="tplOut" aria-live="polite"></pre>
+        <div class="row" style="margin-top:8px"><button class="btn gold" id="tplCopy" type="button">Copy message</button></div>
+        <p class="tiny mut">Adjust tone and greeting to your leader and unit norms. Use official email for official business.</p>
+      </div>
     </div>
-    <p class="tiny mut">iPhone: open the downloaded file and tap Add All. Android: open it with Calendar. The alert text is a snapshot, so re-download after you change priorities.</p>
+  </div>
+
+  <div class="grid g2" id="checklists" style="margin-top:12px"></div>
+</section>
+
+<!-- 3. REGULATIONS -->
+<section class="tab" id="tab-regs" role="tabpanel" aria-labelledby="t-regs" hidden>
+  <h2>Regulatory Intelligence &amp; Verification</h2>
+  <div class="note warn"><b>Verify currency on APD before official action.</b> Each entry below was listed as Active on the <a href="https://armypubs.army.mil/" target="_blank" rel="noopener">Army Publishing Directorate (armypubs.army.mil)</a> on 11 Dec 2026, with the publication date APD shows. Publications change; always open the current version before you cite it.</div>
+  <div class="card">
+    <div class="row sb"><h3>Reference Library</h3><span class="chip" id="regCount"></span></div>
+    <label class="f">Search by number, title, or topic<input type="text" id="regQ" placeholder="e.g. counseling, licensing, 600-8-19" autocomplete="off"></label>
+    <div class="row" id="regCats" style="margin-top:8px"></div>
+    <div class="grid g2" id="regList" style="margin-top:10px"></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <h3>Citation Verification Workflow</h3>
+      <div class="tags" data-tags="pw"></div>
+      <ol class="steps-ol small">
+        <li>Find the publication on APD by number and confirm its status is Active.</li>
+        <li>Open the current version and note its date and any changes.</li>
+        <li>Find the exact paragraph, table, or figure that answers your question.</li>
+        <li>Quote or cite the paragraph number, not a summary from memory or a website.</li>
+        <li>If local policy or a command memo may apply, confirm with leadership or S1.</li>
+        <li>Log it below so you can show your source later.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Regulation Question Log</h3>
+      <form id="citeForm" class="grid">
+        <label class="f">Question<input type="text" id="citeQ" maxlength="200" placeholder="e.g. How many months TIG for SSG primary zone?"></label>
+        <div class="grid g3">
+          <label class="f">Publication<input type="text" id="citePub" maxlength="40" placeholder="AR 600-8-19"></label>
+          <label class="f">Paragraph / table<input type="text" id="citePara" maxlength="30" placeholder="Table 3-1"></label>
+          <label class="f">Status<select id="citeSt"><option value="v">Verified Regulation</option><option value="nlc">Needs Leadership Confirmation</option><option value="ai">AI Recommendation</option></select></label>
+        </div>
+        <button class="btn gold" type="submit">Log question</button>
+      </form>
+      <ul class="list" id="citeList" style="margin-top:10px"></ul>
+    </div>
   </div>
 </section>
 
-<!-- 2. PROMOTION -->
 <section class="tab" id="tab-promo" role="tabpanel" aria-labelledby="t-promo" hidden>
-  <h2>E-5 &rarr; E-6 Promotion Points &amp; Packet Decoder</h2>
-  <div class="note warn">Planning estimate only. Official points are computed in IPPS-A and cutoffs are posted monthly by HRC per MOS. Values below follow AR 600-8-19 (6 Mar 2026, effective 6 Apr 2026) as published; verify every number. Board points no longer exist: the board recommends, and all 800 points come from your record.</div>
+  <h2>Promotion &amp; Career Advancement (SGT &rarr; SSG)</h2>
+  <div class="tags"><span class="lbl lbl-v">Verified Regulation</span><span class="lbl lbl-pw">Proposed Workflow</span></div>
+  <div class="note warn">Planning estimate only. Official points are computed in IPPS-A and cutoffs are posted monthly by HRC per MOS. Values below follow <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1030986" target="_blank" rel="noopener">AR 600-8-19, Enlisted Promotions and Demotions (6 Mar 2026)</a> as published; verify every number. Board points no longer exist: the board recommends, and all 800 points come from your record.</div>
 
   <div class="card">
     <div class="row sb"><h3>Live Point Total</h3><span class="chip" id="ppwStatus"></span></div>
@@ -189,6 +310,20 @@
     <div id="pmeLadder" class="steps"></div>
   </div>
 
+  <div class="card">
+    <h3>88M Advancement Milestones (SGT &rarr; SSG)</h3>
+    <div class="tags" data-tags="pw nlc"></div>
+    <ul class="list small">
+      <li class="item"><span class="t"><b>ALC:</b> required for SSG and worth points. Get a class date through your chain of command early.</span></li>
+      <li class="item"><span class="t"><b>Licensing:</b> keep your operator qualifications current and add vehicle types your section uses (<a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1029308" target="_blank" rel="noopener">AR 600-55</a>). Track dates on the Training tab.</span></li>
+      <li class="item"><span class="t"><b>Maintenance leadership:</b> run PMCS to standard and spot-check your team (<a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1032239" target="_blank" rel="noopener">AR 750-1</a>). Capture results as AIR bullets.</span></li>
+      <li class="item"><span class="t"><b>Credentials:</b> look up 88M-related civilian credentials on <a href="https://www.cool.osd.mil/army/index.html" target="_blank" rel="noopener">Army COOL</a>. Confirm which ones count for points under AR 600-8-19 with S1.</span></li>
+      <li class="item"><span class="t"><b>Transportation Corps 88M SSG map:</b> lists Advanced Leader Course as required; Master Driver Trainer and the Unit Movement Officer Course as desired; Commercial Driver's License and Associate Safety Professional as optional (<a href="https://transportation.army.mil/enlisted/cmf88m.html" target="_blank" rel="noopener">transportation.army.mil, 88M page</a>). Discuss which fit your timeline with your leadership.</span></li>
+      <li class="item"><span class="t"><b>Record check:</b> review your record in IPPS-A each quarter and fix errors before a board.</span></li>
+      <li class="item"><span class="t"><b>Board prep:</b> log 20+ mock board answers, including the 88M / Motor Transport set on the Leadership tab.</span></li>
+    </ul>
+  </div>
+
   <div class="card print-target" id="packetCard">
     <div class="row sb"><h3>Promotion Packet Checklist</h3><span class="chip" id="packetScore"></span></div>
     <ul class="list" id="packet"></ul>
@@ -199,11 +334,50 @@
     </div>
     <p class="tiny mut">Unchecked red-flag items are the common gaps that cost Soldiers a recommendation or points. Items are a planning aid, not the official list; your S1/PAC and board guidance control.</p>
   </div>
+  <details class="card more"><summary><h3 style="display:inline">Education, Career Map &amp; Officer Transition Bridge</h3> <span class="lbl lbl-ai">AI Recommendation</span></summary>
+
+  
+  <div class="card">
+    <h3>Credit &amp; Promotion-Point Simulator</h3>
+    <p class="small mut">Starts from your current semester hours on the Promotion tab. College credit is worth 2 promotion points per semester hour, within the civilian education cap.</p>
+    <div class="grid g3">
+      <div class="kpi"><b id="eduBase">0</b><span>current semester hours</span></div>
+      <div class="kpi"><b id="eduAdd">0</b><span>planned new hours</span></div>
+      <div class="kpi"><b id="eduPts">+0</b><span>added promotion points</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:10px">
+      <label class="f">CLEP exams planned (avg 3 hrs each)<input type="number" min="0" max="20" inputmode="numeric" data-path="edu.clep" data-num="1"></label>
+      <label class="f">DANTES DSST exams (3 hrs each)<input type="number" min="0" max="20" inputmode="numeric" data-path="edu.dsst" data-num="1"></label>
+      <label class="f">JST / ACE credit hours to transfer<input type="number" min="0" max="60" inputmode="numeric" data-path="edu.jst" data-num="1"></label>
+      <label class="f">TA courses per term (3 hrs each)<input type="number" min="0" max="6" inputmode="numeric" data-path="edu.taCourses" data-num="1"></label>
+      <label class="f">Terms per year<input type="number" min="0" max="6" inputmode="numeric" data-path="edu.terms" data-num="1"></label>
+      <label class="f">Years of study planned<input type="number" min="0" max="6" step="0.5" inputmode="decimal" data-path="edu.years" data-num="1"></label>
+      <label class="f">TA rate per semester hour ($, verify)<input type="number" min="0" inputmode="numeric" data-path="edu.taRate" data-num="1"></label>
+      <label class="f">TA annual cap per FY ($, verify)<input type="number" min="0" inputmode="numeric" data-path="edu.taCap" data-num="1"></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:10px;min-height:44px"><input type="checkbox" data-path="edu.degree"> Finish a degree while a SGT (+20)</label>
+    </div>
+    <div class="grid g3" style="margin-top:10px" id="eduOut"></div>
+    <div class="note" style="margin-top:10px">Check with your Army Education Center and ArmyIgnitED for current Tuition Assistance rules, CLEP/DANTES funding, JST transcript requests, and how Post-9/11 GI Bill benefits interact with TA. Compare totals vs. your cutoff on the Promotion tab.</div>
+  </div>
+  <div class="card">
+    <h3>Army Enlisted Progression Map (E-1 to E-9)</h3>
+    <div class="map" id="rankMap"></div>
+    <div class="note ok" id="rankInfo" style="margin-top:10px">Tap a grade for details.</div>
+  </div>
+  <div class="card">
+    <h3>Officer Transition Bridge</h3>
+    <div class="tabs-lite row" id="offTabs"></div>
+    <div id="offBody" style="margin-top:10px"></div>
+    <p class="tiny mut">Commissioning and warrant programs change often. Treat each item as a prompt, then verify with your Education Center, retention NCO, and the program's official page.</p>
+  </div>
+
+  </details>
 </section>
 
-<!-- 3. BOARD -->
-<section class="tab" id="tab-board" role="tabpanel" aria-labelledby="t-board" hidden>
-  <h2>Mock Board &amp; Confidence Trainer</h2>
+<section class="tab" id="tab-lead" role="tabpanel" aria-labelledby="t-lead" hidden>
+  <h2>NCO Leadership Development</h2>
+  <h3>Mock Board Trainer <span class="chip teal" id="bdTotalQ"></span></h3>
+  <div class="tags" data-tags="ai"></div>
   <div class="note">Model talking points are study prompts, not verbatim scripts. Cite the regulation, then verify the current version of each publication before your board.</div>
   <div class="grid g2" style="margin-top:12px">
     <div class="card">
@@ -239,19 +413,58 @@
     <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Category</th><th>Answers</th><th>Poise</th><th>Clarity</th><th>Reg cite</th></tr></thead><tbody id="bdTable"></tbody></table></div>
     <div class="spark" id="bdSpark" aria-label="Recent readiness trend" style="margin-top:12px"></div>
   </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card" id="coCard">
+      <h3>Counseling Prep Worksheet</h3>
+      <div class="tags"><span class="lbl lbl-v">Verified Regulation</span><span class="lbl lbl-pw">Proposed Workflow</span></div>
+      <p class="tiny mut">Mirrors the parts of DA Form 4856 described in <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1028389" target="_blank" rel="noopener">ATP 6-22.1, Providing Feedback (13 Feb 2024)</a>. Personal prep only: no names, SSNs, medical, legal, or adverse details. The official record goes on DA Form 4856 through your chain of command.</p>
+      <form id="coForm" class="grid" onsubmit="return false">
+        <div class="grid g2">
+          <label class="f">Counseling type<select data-co="type"><option>Event-oriented</option><option>Performance</option><option>Professional growth</option></select></label>
+          <label class="f">Follow-up date<input type="date" data-co="fu"></label>
+        </div>
+        <label class="f">Purpose (why this session, in one line)<input type="text" data-co="purpose" maxlength="160"></label>
+        <label class="f">Key points of discussion<textarea data-co="key" rows="3" maxlength="1200" placeholder="Facts and observations, the standard, the Soldier's view."></textarea></label>
+        <label class="f">Plan of action (specific, measurable, with dates)<textarea data-co="plan" rows="3" maxlength="1200"></textarea></label>
+        <label class="f">Leader responsibilities (what I will do to support)<textarea data-co="leader" rows="2" maxlength="800"></textarea></label>
+        <label class="f">Assessment (fill in after the session)<textarea data-co="assess" rows="2" maxlength="800"></textarea></label>
+      </form>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="coSave" type="button">Save prep</button><button class="btn" id="coCopy" type="button">Copy</button><button class="btn teal" id="coFollow" type="button">Add follow-up to Hub</button><button class="btn sm" id="coNew" type="button">New</button></div>
+      <ul class="list" id="coList" style="margin-top:10px"></ul>
+    </div>
+    <div class="card">
+      <h3>Mentorship &amp; Self-Development</h3>
+      <div class="tags" data-tags="ai"></div>
+      <ul class="small">
+        <li>Read one chapter a week from <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1031676" target="_blank" rel="noopener">TC 7-22.7, The NCO Guide</a> and write one takeaway.</li>
+        <li>Map your next assignments with <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1027321" target="_blank" rel="noopener">DA PAM 600-25, NCO Professional Development Guide</a>.</li>
+        <li>Use <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1025933" target="_blank" rel="noopener">FM 6-22, Developing Leaders</a> to build a self-development plan with your mentor.</li>
+        <li>Ask a senior NCO you trust for a monthly 20-minute mentorship check-in; bring two questions each time.</li>
+        <li>Teach one short class a month (PMCS, load securing, a board topic). Teaching builds board confidence.</li>
+      </ul>
+      <p class="tiny mut">Choosing a mentor and setting the cadence is your call; the readiness tab has a private mentor check-in log.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:16px">Situational Leadership &amp; Critical-Thinking Drills</h3>
+  <div class="note">Write your answer before you reveal the options. Scenarios are generic training situations, not real unit missions. <span class="lbl lbl-nlc">Needs Leadership Confirmation</span></div>
+  <div class="grid g2" id="drills" style="margin-top:10px"></div>
+
 </section>
 
-<!-- 4. BULLETS -->
-<section class="tab" id="tab-bullets" role="tabpanel" aria-labelledby="t-bullets" hidden>
-  <h2>Eval &amp; Award Bullet Builder</h2>
-  <div class="note">Action &rarr; Measurable Impact &rarr; Result. Only write what you can verify. Final wording must follow current NCOER (DA 2166-9 series) and awards (AR 600-8-22) guidance and be approved by your rater / chain of command.</div>
+<section class="tab" id="tab-perf" role="tabpanel" aria-labelledby="t-perf" hidden>
+  <h2>Performance Documentation: NCOER &amp; AIR Bullets</h2>
+  <div class="tags"><span class="lbl lbl-ai">AI Recommendation</span><span class="lbl lbl-v">Verified Regulation</span></div>
+  <div class="note">Action &rarr; Measurable Impact &rarr; Result. Only write what you can verify. Final wording follows <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1030520" target="_blank" rel="noopener">AR 623-3</a> and <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1030524" target="_blank" rel="noopener">DA PAM 623-3</a> (evaluations) and <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1032924" target="_blank" rel="noopener">AR 600-8-22</a> (awards), and is approved by your rater and chain of command.</div>
   <div class="card" style="margin-top:12px">
     <div class="grid g2">
       <label class="f">Type<select id="bType"><option value="ncoer">NCOER bullet</option><option value="aam">Award narrative: AAM</option><option value="arcom">Award narrative: ARCOM</option></select></label>
-      <label class="f">Category / role<select id="bCat"></select></label>
+      <label class="f">NCOER competency / award category<select id="bCat"></select></label>
     </div>
-    <label class="f" style="margin-top:8px">Action (what YOU did, strong verb first)<textarea id="bAction" rows="2" maxlength="220" placeholder="e.g. Led 6-Soldier team to rebuild the section's tool accountability system"></textarea></label>
-    <label class="f" style="margin-top:8px">Measurable Impact (numbers: %, hours, dollars, people, items)<textarea id="bImpact" rows="2" maxlength="220" placeholder="e.g. cut inventory time from 4 hours to 45 minutes across 312 items"></textarea></label>
+    <label class="f" style="margin-top:8px">Action (what YOU did, strong verb first)<textarea id="bAction" rows="2" maxlength="220" placeholder="e.g. Led 6-Soldier team through weekly PMCS spot-checks"></textarea></label>
+    <label class="f" style="margin-top:8px">Measurable Impact (numbers: %, hours, dollars, people, items)<textarea id="bImpact" rows="2" maxlength="220" placeholder="e.g. 14 vehicles kept fully mission capable through 3 field exercises"></textarea></label>
+    <div class="small mut" style="margin-top:6px">Measurable-impact prompts (tap to add, then replace [#] with your real number):</div>
+    <div class="row" id="bPrompts" style="margin-top:4px"></div>
     <label class="f" style="margin-top:8px">Result (why it mattered to the unit / mission)<textarea id="bResult" rows="2" maxlength="220" placeholder="e.g. zero shortages on the quarterly inspection and 30 labor hours returned to training"></textarea></label>
     <label class="f" style="flex-direction:row;align-items:center;gap:10px;margin-top:10px"><input type="checkbox" id="bVerify"> I can verify every fact and number in this bullet</label>
     <div class="row" style="margin-top:10px"><button class="btn gold" id="bGen" type="button">Generate &amp; check</button></div>
@@ -263,52 +476,42 @@
     <div class="row" style="margin-top:10px"><button class="btn" id="bCopy" type="button">Copy</button><button class="btn teal" id="bSave" type="button">Save to library</button></div>
   </div>
   <div class="card">
-    <div class="row sb"><h3>My Local Library</h3><span class="chip" id="libCount">0 saved</span></div>
+    <div class="row sb"><h3>Accomplishments Log</h3><span class="chip" id="libCount">0 saved</span></div>
+    <div class="row" style="margin-bottom:8px"><label class="f" style="flex:1;min-width:180px">Filter by competency<select id="libFilter"></select></label><button class="btn sm" id="libCopy" type="button" style="align-self:flex-end">Copy all</button><button class="btn sm teal" id="libExport" type="button" style="align-self:flex-end">Export .txt</button></div>
     <ul class="list" id="lib"></ul>
   </div>
 </section>
 
-<!-- 5. EDUCATION -->
-<section class="tab" id="tab-edu" role="tabpanel" aria-labelledby="t-edu" hidden>
-  <h2>Education, Career &amp; Officer Transition Bridge</h2>
+<!-- 7. TRAINING -->
+<section class="tab" id="tab-train" role="tabpanel" aria-labelledby="t-train" hidden>
+  <h2>Training &amp; Certification Tracker</h2>
+  <div class="note warn"><b>Personal tracker only: does not certify official completion. Verify in DTMS / ATIS / IPPS-A.</b> Renewal intervals are not preset; enter the requirement your leadership or the official system gives you. <span class="lbl lbl-nlc">Needs Leadership Confirmation</span></div>
   <div class="card">
-    <h3>Credit &amp; Promotion-Point Simulator</h3>
-    <p class="small mut">Starts from your current semester hours on the E-5 &rarr; E-6 tab. College credit is worth 2 promotion points per semester hour, within the civilian education cap.</p>
-    <div class="grid g3">
-      <div class="kpi"><b id="eduBase">0</b><span>current semester hours</span></div>
-      <div class="kpi"><b id="eduAdd">0</b><span>planned new hours</span></div>
-      <div class="kpi"><b id="eduPts">+0</b><span>added promotion points</span></div>
+    <div class="grid g3" id="trKpi"></div>
+    <div class="row" style="margin-top:10px;align-items:flex-end">
+      <label class="f" style="max-width:220px">Due Soon window (days)<input type="number" id="trWin" min="1" max="180" inputmode="numeric"></label>
+      <button class="btn teal" id="trIcs" type="button">Download expiration reminders (.ics)</button>
+      <button class="btn sm" id="trReset" type="button">Restore default list</button>
     </div>
-    <div class="grid g3" style="margin-top:10px">
-      <label class="f">CLEP exams planned (avg 3 hrs each)<input type="number" min="0" max="20" inputmode="numeric" data-path="edu.clep" data-num="1"></label>
-      <label class="f">DANTES DSST exams (3 hrs each)<input type="number" min="0" max="20" inputmode="numeric" data-path="edu.dsst" data-num="1"></label>
-      <label class="f">JST / ACE credit hours to transfer<input type="number" min="0" max="60" inputmode="numeric" data-path="edu.jst" data-num="1"></label>
-      <label class="f">TA courses per term (3 hrs each)<input type="number" min="0" max="6" inputmode="numeric" data-path="edu.taCourses" data-num="1"></label>
-      <label class="f">Terms per year<input type="number" min="0" max="6" inputmode="numeric" data-path="edu.terms" data-num="1"></label>
-      <label class="f">Years of study planned<input type="number" min="0" max="6" step="0.5" inputmode="decimal" data-path="edu.years" data-num="1"></label>
-      <label class="f">TA rate per semester hour ($, verify)<input type="number" min="0" inputmode="numeric" data-path="edu.taRate" data-num="1"></label>
-      <label class="f">TA annual cap per FY ($, verify)<input type="number" min="0" inputmode="numeric" data-path="edu.taCap" data-num="1"></label>
-      <label class="f" style="flex-direction:row;align-items:center;gap:10px;min-height:44px"><input type="checkbox" data-path="edu.degree"> Finish a degree while a SGT (+20)</label>
-    </div>
-    <div class="grid g3" style="margin-top:10px" id="eduOut"></div>
-    <div class="note" style="margin-top:10px">Check with your Army Education Center and ArmyIgnitED for current Tuition Assistance rules, CLEP/DANTES funding, JST transcript requests, and how Post-9/11 GI Bill benefits interact with TA. Compare totals vs. your cutoff on the E-5 &rarr; E-6 tab.</div>
   </div>
   <div class="card">
-    <h3>Army Enlisted Progression Map (E-1 to E-9)</h3>
-    <div class="map" id="rankMap"></div>
-    <div class="note ok" id="rankInfo" style="margin-top:10px">Tap a grade for details.</div>
+    <h3>My Training &amp; Certifications</h3>
+    <div class="tags" data-tags="pw"></div>
+    <div id="trList" class="grid"></div>
+    <form id="trAddForm" class="row" style="margin-top:12px">
+      <input type="text" id="trName" maxlength="80" placeholder="Add training or certification" aria-label="Training name" style="flex:2;min-width:180px">
+      <select id="trCat" aria-label="Category" style="flex:1;min-width:140px"><option>Mandatory</option><option>Security</option><option>Readiness</option><option>88M / Licensing</option><option>Skills</option><option>Education</option><option>Other</option></select>
+      <button class="btn gold" type="submit">Add</button>
+    </form>
   </div>
   <div class="card">
-    <h3>Officer Transition Bridge</h3>
-    <div class="tabs-lite row" id="offTabs"></div>
-    <div id="offBody" style="margin-top:10px"></div>
-    <p class="tiny mut">Commissioning and warrant programs change often. Treat each item as a prompt, then verify with your Education Center, retention NCO, and the program's official page.</p>
+    <h3>Related publications</h3>
+    <p class="small"><span class="lbl lbl-v">Verified Regulation</span> <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1030846" target="_blank" rel="noopener">AR 350-1, Army Training and Leader Development</a> &middot; <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=3324" target="_blank" rel="noopener">AR 530-1, Operations Security</a> &middot; <a href="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1029308" target="_blank" rel="noopener">AR 600-55, Driver and Operator Standardization</a></p>
   </div>
 </section>
 
-<!-- 6. READINESS -->
 <section class="tab" id="tab-ready" role="tabpanel" aria-labelledby="t-ready" hidden>
-  <h2>Readiness Check-in &amp; Crisis / Safety Mode</h2>
+  <h2>Readiness &amp; Support Resources</h2>
   <div class="card" id="support" style="border-color:var(--bad)">
     <h3 style="color:var(--bad)">24/7 Support. You are not alone.</h3>
     <p class="small">If you or someone near you is in immediate danger, call <a href="tel:911">911</a> (or your local emergency number).</p>
@@ -348,7 +551,7 @@
 
 <footer>
   <div class="wrap">
-    <p><b>Canon MIL-DECODER v2.0</b> by Canon Logic. Personal educational planning tool. Not affiliated with, endorsed by, or connected to the Department of Defense, the U.S. Army, IPPS-A, or HRC. Not legal, financial, medical or command advice. Always confirm final actions with your leadership, IPPS-A, and official Army publications (AR 600-8-19, AR 670-1, ADP 6-22, AR 600-8-22). AI-assisted build; verify all figures. All data stays in this browser. Support: dial 988 then press 1.</p>
+    <p><b>Canon MIL-DECODER v3.0</b> by Canon Logic. Personal educational planning tool. Not affiliated with, endorsed by, or connected to the Department of Defense, the U.S. Army, IPPS-A, or HRC. It does not certify training, assume authority, or replace official systems. Not legal, financial, medical, or command advice. Labels show what is a Verified Regulation, an AI Recommendation, a Proposed Workflow, or Needs Leadership Confirmation; verify every publication on armypubs.army.mil before official action. AI-assisted build. All data stays in this browser. OPSEC: no classified, CUI, sensitive PII, or mission details. Support: dial 988 then press 1.</p>
   </div>
 </footer>
 

@@ -1,4 +1,4 @@
-/* Canon MIL-DECODER v2.0: zero-build, offline-first, local-only. */
+/* Canon MIL-DECODER v3.0: zero-build, offline-first, local-only. */
 (function () {
 'use strict';
 var KEY = 'canon-mil-decoder-v1';
@@ -16,18 +16,25 @@ function toast(msg) { var t = document.createElement('div'); t.className = 'toas
 function monthsAgoISO(m) { var d = new Date(); d.setMonth(d.getMonth() - m); return dkey(d); }
 function defaults() {
   return {
-    v: 1, theme: 'dark', bannerCompact: false, bannerGone: false,
-    profile: { name: '', mos: '', dor: monthsAgoISO(18), pebd: monthsAgoISO(66), board: '', briefTime: '06:30', blc: true, alc: false, edited: false },
+    v: 3, theme: 'dark', bannerCompact: false, bannerGone: false,
+    profile: { name: '', mos: '88M', dor: monthsAgoISO(18), pebd: monthsAgoISO(66), board: '', briefTime: '06:30', blc: true, alc: false, edited: false },
     day: dkey(), week: weekKey(),
-    top3: [{ t: '', d: false }, { t: '', d: false }, { t: '', d: false }],
-    blocks: { study: { goal: 60, done: 0 }, pt: { goal: 45, done: 0 }, admin: { goal: 30, done: 0 } },
-    inbox: [], history: {}, weeklyLog: [],
+    items: [
+      { id: 'r1', cat: 'ready', t: 'Check the Training Tracker for anything Due Soon', due: '', st: 'open', rolled: 0 },
+      { id: 'r2', cat: 'ready', t: 'Uniform, ID card, and gear ready for tomorrow', due: '', st: 'open', rolled: 0 },
+      { id: 'r3', cat: 'ready', t: 'PT, nutrition, and sleep plan set (H2F)', due: '', st: 'open', rolled: 0 },
+      { id: 'r4', cat: 'ready', t: 'Personal appointments and finances checked', due: '', st: 'open', rolled: 0 }
+    ],
+    days: {}, reflDraft: '',
+    memo: { org: '', addr1: '', addr2: '', sym: '', date: '', forWho: 'RECORD', thru: '', subj: '', body: '', poc: '', name: '', rank: 'SGT, USA', title: '', encl: '' },
+    memos: [], tpl: {}, checks: {}, cites: [], counsel: { cur: {}, saved: [] }, drills: {}, training: defTraining(), trainWin: 30,
     ppw: { wlevel: 0, aft: 400, aftPass: true, honor: 0, weeks: 0, dl: 0, hours: 0, degree: false, credMos: 0, credPd: 0, credPers: 0, dlpt: false, cutoff: 0, awards: {} },
     packet: {}, board: { log: [] }, bullets: [],
     edu: { clep: 0, dsst: 0, jst: 0, taCourses: 1, terms: 3, years: 1, taRate: 250, taCap: 4500, degree: false },
     officer: { tab: 'ocs', checks: {} }, rankSel: 'E-6', checkins: []
   };
 }
+
 function merge(base, over) {
   if (over === null || typeof over !== 'object' || Array.isArray(base) || Array.isArray(over)) return over === undefined ? base : over;
   var out = {}; Object.keys(base).forEach(function (k) { out[k] = base[k]; });
@@ -40,19 +47,9 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function getp(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S); }
 function setp(path, v) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; } o[ks[ks.length - 1]] = v; }
 function rollover() {
-  var today = dkey();
-  if (S.day !== today) {
-    S.top3.forEach(function (x) { x.d = false; });
-    Object.keys(S.blocks).forEach(function (k) { S.blocks[k].done = 0; });
-    S.day = today;
-  }
-  S.weekStale = S.week !== weekKey();
-}
-function logToday() {
-  var p = S.top3.filter(function (x) { return x.d; }).length, m = 0;
-  Object.keys(S.blocks).forEach(function (k) { m += S.blocks[k].done; });
-  S.history[dkey()] = { p: p, m: m };
-  var keys = Object.keys(S.history).sort(); while (keys.length > 60) delete S.history[keys.shift()];
+  if (S.top3 && !S.migrated3) { S.top3.forEach(function (x) { if (x && x.t) S.items.push({ id: uid(), cat: 'top', t: x.t, due: '', st: 'open', rolled: 0 }); }); S.migrated3 = true; }
+  if (!Array.isArray(S.training) || !S.training.length) S.training = defTraining();
+  S.day = dkey(); S.week = weekKey();
 }
 
 /* ---------- date helpers ---------- */
@@ -178,7 +175,7 @@ function onBind(e) {
 }
 
 /* ---------- tabs ---------- */
-var TABS = ['mission', 'promo', 'board', 'bullets', 'edu', 'ready'];
+var TABS = ['home', 'admin', 'regs', 'promo', 'lead', 'perf', 'train', 'ready'];
 function showTab(id, push) {
   TABS.forEach(function (t) {
     var on = t === id, b = $('#t-' + t), s = $('#tab-' + t);
@@ -222,60 +219,7 @@ $('#dImport').addEventListener('change', function (e) {
 });
 $('#dWipe').addEventListener('click', function () { if (confirm('Erase ALL MIL-DECODER data on this device? Export a backup first.')) { localStorage.removeItem(KEY); load(); applyTheme(); applyBanner(); renderAll(); $('#dMsg').textContent = 'All data erased.'; } });
 
-/* ---------- 1. mission ---------- */
-function renderTop3() {
-  $('#top3').innerHTML = S.top3.map(function (x, i) {
-    return '<li class="item' + (x.d ? ' done' : '') + '"><span class="pill-num">' + (i + 1) + '</span><input type="text" data-top="' + i + '" value="' + esc(x.t) + '" maxlength="90" placeholder="Priority ' + (i + 1) + '" aria-label="Priority ' + (i + 1) + '" autocomplete="off"><input type="checkbox" data-topdone="' + i + '"' + (x.d ? ' checked' : '') + ' aria-label="Priority ' + (i + 1) + ' done"></li>';
-  }).join('');
-}
-$('#top3').addEventListener('input', function (e) { var i = e.target.getAttribute('data-top'); if (i !== null) { S.top3[+i].t = e.target.value; save(); } });
-$('#top3').addEventListener('change', function (e) { var i = e.target.getAttribute('data-topdone'); if (i !== null) { S.top3[+i].d = e.target.checked; logToday(); save(); renderTop3(); renderRing(); } });
-var BLK = { study: 'Study (promotion / education)', pt: 'PT / H2F', admin: 'Admin / packet' };
-function renderBlocks() {
-  $('#blocks').innerHTML = Object.keys(BLK).map(function (k) {
-    var b = S.blocks[k], pct = clamp(Math.round(b.done / Math.max(1, b.goal) * 100), 0, 100);
-    return '<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>' + BLK[k] + '</b><div class="tiny mut">' + b.done + ' / ' + b.goal + ' min</div><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div><div class="row"><button class="btn sm" data-blk="' + k + '" data-add="15" type="button" aria-label="Add 15 minutes to ' + BLK[k] + '">+15</button><button class="btn sm" data-blk="' + k + '" data-add="30" type="button" aria-label="Add 30 minutes to ' + BLK[k] + '">+30</button><button class="btn sm" data-blk="' + k + '" data-add="-15" type="button" aria-label="Remove 15 minutes from ' + BLK[k] + '">-15</button><label class="f" style="width:84px"><span class="sr">Goal minutes</span><input type="number" min="0" max="600" value="' + b.goal + '" data-goal="' + k + '" aria-label="Goal minutes for ' + BLK[k] + '"></label></div></div>';
-  }).join('');
-}
-$('#blocks').addEventListener('click', function (e) { var b = e.target.closest('[data-blk]'); if (!b) return; var k = b.getAttribute('data-blk'); S.blocks[k].done = clamp(S.blocks[k].done + (+b.getAttribute('data-add')), 0, 1440); logToday(); save(); renderBlocks(); renderRing(); });
-$('#blocks').addEventListener('change', function (e) { var k = e.target.getAttribute('data-goal'); if (k) { S.blocks[k].goal = clamp(+e.target.value || 0, 0, 600); save(); renderBlocks(); renderRing(); } });
-function renderRing() {
-  var done = 0, goal = 0; Object.keys(S.blocks).forEach(function (k) { done += Math.min(S.blocks[k].done, S.blocks[k].goal); goal += S.blocks[k].goal; });
-  var raw = 0; Object.keys(S.blocks).forEach(function (k) { raw += S.blocks[k].done; });
-  var pct = goal ? Math.round(done / goal * 100) : 0, C = 2 * Math.PI * 54;
-  $('#ring').innerHTML = '<svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><circle class="bgc" cx="66" cy="66" r="54"></circle><circle class="fg" cx="66" cy="66" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"></circle></svg><div class="c"><b style="font-size:1.8rem">' + pct + '%</b><span class="tiny mut">of goals</span></div>';
-  $('#ring').setAttribute('aria-label', 'Daily focus progress ' + pct + ' percent');
-  $('#blkTotal').textContent = raw + ' / ' + goal + ' min';
-  $('#todayLbl').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-  buildBrief();
-}
-function renderInbox() {
-  var open = S.inbox.filter(function (x) { return !x.d; }).length;
-  $('#inboxCount').textContent = open + ' open';
-  $('#inbox').innerHTML = S.inbox.length ? S.inbox.map(function (x) {
-    return '<li class="item' + (x.d ? ' done' : '') + '"><input type="checkbox" data-itd="' + x.id + '"' + (x.d ? ' checked' : '') + ' aria-label="Complete task"><span class="t">' + esc(x.t) + '</span><button class="btn sm" data-itx="' + x.id + '" type="button" aria-label="Delete task">&times;</button></li>';
-  }).join('') : '<li class="mut small">Inbox empty. Capture anything that pops into your head.</li>';
-  renderWeekly(); buildBrief();
-}
-$('#inboxForm').addEventListener('submit', function (e) { e.preventDefault(); var v = $('#inboxText').value.trim(); if (!v) return; S.inbox.unshift({ id: uid(), t: v.slice(0, 140), d: false }); $('#inboxText').value = ''; save(); renderInbox(); });
-$('#inbox').addEventListener('change', function (e) { var id = e.target.getAttribute('data-itd'); if (!id) return; S.inbox.forEach(function (x) { if (x.id === id) x.d = e.target.checked; }); save(); renderInbox(); });
-$('#inbox').addEventListener('click', function (e) { var b = e.target.closest('[data-itx]'); if (!b) return; var id = b.getAttribute('data-itx'); S.inbox = S.inbox.filter(function (x) { return x.id !== id; }); save(); renderInbox(); });
-$('#inboxClear').addEventListener('click', function () { S.inbox = S.inbox.filter(function (x) { return !x.d; }); save(); renderInbox(); });
-function weekStats() {
-  var wk = weekKey(), p = 0, m = 0, days = 0; Object.keys(S.history).forEach(function (d) { if (weekKey(parseISO(d)) === wk) { p += S.history[d].p; m += S.history[d].m; days++; } });
-  return { p: p, m: m, days: days, done: S.inbox.filter(function (x) { return x.d; }).length };
-}
-function renderWeekly() {
-  var w = weekStats(), last = S.weeklyLog[0];
-  $('#weekly').innerHTML = (S.weekStale ? '<div class="note warn">New week detected. Run the weekly reset when ready.</div>' : '') +
-    '<div class="grid g3" style="margin-top:8px"><div class="kpi"><b>' + w.p + '</b><span>priorities done this week</span></div><div class="kpi"><b>' + w.m + '</b><span>focus minutes this week</span></div><div class="kpi"><b>' + w.done + '</b><span>inbox tasks completed</span></div></div>' +
-    (last ? '<p class="small mut">Last reset: ' + esc(last) + '</p>' : '');
-}
-$('#weekReset').addEventListener('click', function () {
-  var w = weekStats(); S.weeklyLog.unshift(dkey() + ': ' + w.p + ' priorities, ' + w.m + ' focus min, ' + w.done + ' tasks closed'); S.weeklyLog = S.weeklyLog.slice(0, 12);
-  S.inbox = S.inbox.filter(function (x) { return !x.d; }); Object.keys(S.blocks).forEach(function (k) { S.blocks[k].done = 0; }); S.top3.forEach(function (x) { x.d = false; });
-  S.week = weekKey(); S.weekStale = false; save(); renderMission(); toast('Weekly reset complete');
-});
+/* ---------- shared brief / calendar helpers ---------- */
 function boardDays() { var b = parseISO(S.profile.board); if (!b) return null; var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate()); return Math.round((b - t) / 86400000); }
 function nextMilestone() {
   var a = tis(), g = tig(); if (a === null || g === null) return 'Set your dates in the profile.';
@@ -283,31 +227,10 @@ function nextMilestone() {
   for (var i = 0; i < Z.length; i++) { var need = Math.max(Z[i][1] - a, Z[i][2] - g, 0); if (need > 0) return 'In ' + need + ' mo you reach SSG ' + Z[i][0] + ' (' + Z[i][1] + ' TIS / ' + Z[i][2] + ' TIG).'; }
   return 'You meet the SSG primary-zone time requirements. Stay recommended and keep points climbing.';
 }
-function buildBrief() {
-  var pr = S.profile, t = new Date(), c = ppwCalc(S), L = [];
-  L.push('MORNING BRIEF | ' + t.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + (pr.name ? ' | ' + pr.name : ''));
-  L.push('SGT' + (pr.mos ? ' (' + pr.mos + ')' : '') + ' | TIG ' + tig() + ' mo | TIS ' + tis() + ' mo');
-  L.push('');
-  L.push('TOP 3:');
-  S.top3.forEach(function (x, i) { L.push((i + 1) + '. ' + (x.t || '(set a priority)') + (x.d ? ' [done]' : '')); });
-  L.push('');
-  L.push('BLOCKS: Study ' + S.blocks.study.goal + ' min | PT ' + S.blocks.pt.goal + ' min | Admin ' + S.blocks.admin.goal + ' min');
-  var open = S.inbox.filter(function (x) { return !x.d; });
-  L.push('INBOX: ' + open.length + ' open' + (open.length ? ' (next: ' + open[0].t + ')' : ''));
-  L.push('PROMOTION: ~' + c.total + ' / 800 est. points' + (S.ppw.cutoff ? ' vs. cutoff ' + S.ppw.cutoff + ' (' + (c.total - S.ppw.cutoff >= 0 ? '+' : '') + (c.total - S.ppw.cutoff) + ')' : ''));
-  var d = boardDays(); if (d !== null) L.push('BOARD: ' + (d > 0 ? d + ' days out' : d === 0 ? 'TODAY' : 'date passed'));
-  L.push('NEXT MILESTONE: ' + nextMilestone());
-  var ci = S.checkins[0]; if (ci) L.push('LAST CHECK-IN: mood ' + ci.mood + '/5, tempo ' + ci.tempo + '/5 (' + ci.date + ')');
-  L.push('');
-  L.push('Standard: do one thing today that moves the promotion packet forward.');
-  $('#briefText').value = L.join('\n');
-}
-$('#briefBuild').addEventListener('click', function () { buildBrief(); toast('Brief rebuilt'); });
 function copyText(txt, ok) {
   function fb() { var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok || 'Copied'); } catch (e) { toast('Copy failed'); } ta.remove(); }
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { toast(ok || 'Copied'); }, fb); else fb();
 }
-$('#briefCopy').addEventListener('click', function () { buildBrief(); copyText($('#briefText').value, 'Brief copied'); });
 function icsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
 function icsFold(line) { var out = [], s = line; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); }
 function buildICS() {
@@ -325,7 +248,367 @@ $('#briefIcs').addEventListener('click', function () {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'morning-brief-daily.ics'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500); toast('Calendar file downloaded');
 });
-function renderMission() { renderTop3(); renderBlocks(); renderRing(); renderInbox(); }
+/* ---------- 7. Training & Certification Tracker ---------- */
+function defTraining() {
+  return [['OPSEC Level I', 'Security'], ['Cyber Awareness Challenge', 'Security'], ['SHARP training', 'Mandatory'], ['Equal Opportunity training', 'Mandatory'], ['Suicide prevention training', 'Mandatory'],
+    ['Weapon qualification (primary weapon)', 'Readiness'], ['Army Fitness Test (record)', 'Readiness'], ['Body composition', 'Readiness'],
+    ['Military driver license / operator qualification (88M)', '88M / Licensing'], ['Additional vehicle qualifications', '88M / Licensing'], ['Combat Lifesaver (CLS)', 'Skills'], ['Annual medical / dental readiness', 'Readiness']]
+    .map(function (x) { return { id: uid(), n: x[0], c: x[1], done: '', exp: '', mo: 0 }; });
+}
+function trExp(t) { if (t.exp) return t.exp; if (t.done && +t.mo > 0) return dkey(addMonths(parseISO(t.done), +t.mo)); return ''; }
+function trStatus(t) {
+  var e = trExp(t); if (!e) return ['none', 'Not set'];
+  var n = daysTo(e); if (n < 0) return ['over', 'Overdue']; if (n <= (+S.trainWin || 30)) return ['soon', 'Due Soon']; return ['cur', 'Current'];
+}
+function trainCounts() { var r = { over: 0, soon: 0, cur: 0, none: 0 }; S.training.forEach(function (t) { r[trStatus(t)[0]]++; }); return r; }
+function trainSummaryLine() { var c = trainCounts(); if (!c.over && !c.soon) return ''; return '<p class="small"><span class="chip bad">' + c.over + ' overdue</span> <span class="chip gold">' + c.soon + ' due soon</span> <span class="mut">from your Training Tracker</span></p>'; }
+function renderTraining() {
+  var c = trainCounts();
+  $('#trKpi').innerHTML = '<div class="kpi"><b class="st-over">' + c.over + '</b><span>Overdue</span></div><div class="kpi"><b class="st-soon">' + c.soon + '</b><span>Due Soon (' + (+S.trainWin || 30) + ' days)</span></div><div class="kpi"><b class="st-cur">' + c.cur + '</b><span>Current</span></div><div class="kpi"><b>' + c.none + '</b><span>No dates yet</span></div>';
+  var order = { over: 0, soon: 1, none: 2, cur: 3 };
+  var L = S.training.slice().sort(function (a, b) { return order[trStatus(a)[0]] - order[trStatus(b)[0]]; });
+  $('#trList').innerHTML = L.map(function (t) {
+    var s = trStatus(t), e = trExp(t);
+    return '<div class="tr" data-tid="' + t.id + '"><div class="row sb"><b class="t">' + esc(t.n) + ' <span class="tiny mut">' + esc(t.c) + '</span></b><span class="badge st-' + s[0] + '">' + s[1] + (e ? ' &middot; ' + e : '') + '</span></div>' +
+      '<div class="grid g3 trf"><label class="f">Completed<input type="date" data-tf="done" value="' + esc(t.done) + '"></label><label class="f">Expires / renew by<input type="date" data-tf="exp" value="' + esc(t.exp) + '"></label><label class="f">Or renew every (months, your requirement)<input type="number" min="0" max="120" inputmode="numeric" data-tf="mo" value="' + (+t.mo || '') + '" placeholder="e.g. 12"></label></div>' +
+      '<div class="row" style="justify-content:flex-end"><button class="btn sm" type="button" data-tadd="' + t.id + '">Add to Daily Hub</button><button class="btn sm danger" type="button" data-tdel="' + t.id + '" aria-label="Remove ' + esc(t.n) + '">Remove</button></div></div>';
+  }).join('') || '<p class="small mut">No items. Add one below.</p>';
+}
+$('#trList').addEventListener('change', function (e) {
+  var f = e.target.getAttribute('data-tf'), row = e.target.closest('[data-tid]'); if (!f || !row) return;
+  S.training.forEach(function (t) { if (t.id === row.getAttribute('data-tid')) t[f] = f === 'mo' ? (+e.target.value || 0) : e.target.value; });
+  save(); renderTraining(); renderQueues(); buildBrief();
+});
+$('#trList').addEventListener('click', function (e) {
+  var d = e.target.closest('[data-tdel]'), a = e.target.closest('[data-tadd]');
+  if (d) { if (!confirm('Remove this item from your tracker?')) return; S.training = S.training.filter(function (t) { return t.id !== d.getAttribute('data-tdel'); }); save(); renderTraining(); renderQueues(); }
+  if (a) { var t = S.training.filter(function (x) { return x.id === a.getAttribute('data-tadd'); })[0]; if (t) { S.items.push({ id: uid(), cat: 'train', t: 'Complete or renew: ' + t.n, due: trExp(t), st: 'open', rolled: 0, added: dkey() }); save(); renderQueues(); buildBrief(); toast('Added to Training & PD Objectives'); } }
+});
+$('#trAddForm').addEventListener('submit', function (e) { e.preventDefault(); var n = $('#trName').value.trim(); if (!n) return; S.training.push({ id: uid(), n: n, c: $('#trCat').value, done: '', exp: '', mo: 0 }); $('#trName').value = ''; save(); renderTraining(); toast('Added'); });
+$('#trWin').addEventListener('change', function () { S.trainWin = clamp(+$('#trWin').value || 30, 1, 180); save(); renderTraining(); renderQueues(); buildBrief(); });
+$('#trIcs').addEventListener('click', function () {
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), ev = [];
+  S.training.forEach(function (t) { var e = trExp(t); if (!e) return; var d = e.replace(/-/g, ''); var dd = parseISO(e); dd.setDate(dd.getDate() + 1); var end = dkey(dd).replace(/-/g, '');
+    ev.push('BEGIN:VEVENT', 'UID:tr-' + t.id + '@canon-mil-decoder', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + end, 'SUMMARY:' + icsEsc('Expires: ' + t.n), 'DESCRIPTION:' + icsEsc('Personal tracker reminder. Verify status in DTMS / ATIS / IPPS-A.'), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(t.n + ' expires in ' + (+S.trainWin || 30) + ' days'), 'TRIGGER:-P' + (+S.trainWin || 30) + 'D', 'END:VALARM', 'END:VEVENT'); });
+  if (!ev.length) { toast('Add expiration dates first'); return; }
+  var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Canon Logic//MIL-DECODER//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(ev).concat(['END:VCALENDAR']).map(icsFold).join('\r\n') + '\r\n';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar;charset=utf-8' })); a.download = 'training-expirations.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500); toast('Expiration reminders downloaded');
+});
+$('#trReset').addEventListener('click', function () { if (confirm('Restore the default training list? Your dates on removed items will be lost.')) { S.training = defTraining(); save(); renderTraining(); renderQueues(); } });
+
+/* ---------- trust labels ---------- */
+var LBL = { v: ['lbl-v', 'Verified Regulation'], ai: ['lbl-ai', 'AI Recommendation'], pw: ['lbl-pw', 'Proposed Workflow'], nlc: ['lbl-nlc', 'Needs Leadership Confirmation'] };
+function tag(k) { var l = LBL[k]; return '<span class="lbl ' + l[0] + '">' + l[1] + '</span>'; }
+function fillTags() { $$('[data-tags]').forEach(function (el) { el.innerHTML = el.getAttribute('data-tags').split(' ').map(tag).join(''); }); }
+
+/* ---------- 1. Daily Mission & Accountability Hub ---------- */
+var QCATS = [
+  ['top', 'Top 3 Daily Priorities', 'What must get done today? Keep it to three.', 'pw'],
+  ['admin', 'Outstanding Admin Actions &amp; Suspenses', 'Admin actions and personal deadlines. Add a suspense date.', 'pw'],
+  ['train', 'Training &amp; PD Objectives', 'Training, study, licensing, and professional development goals.', 'pw'],
+  ['clarify', 'Leadership Clarification &amp; Follow-up', 'Questions or items to confirm with your first-line leader.', 'nlc'],
+  ['ready', 'Personal Readiness &amp; Accountability', 'Recurring personal reminders. These stay on the list each day.', 'ai']
+];
+function itemsOf(cat) { return S.items.filter(function (x) { return x.cat === cat; }); }
+function todayDate() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function daysTo(iso) { var d = parseISO(iso); if (!d) return null; return Math.round((d - todayDate()) / 86400000); }
+function dueChip(iso) {
+  var n = daysTo(iso); if (n === null) return '';
+  var cls = n < 0 ? 'bad' : n <= 2 ? 'gold' : '', txt = n < 0 ? 'overdue ' + (-n) + ' d' : n === 0 ? 'due today' : 'due in ' + n + ' d';
+  return '<span class="chip ' + cls + '">' + txt + '</span>';
+}
+function stChip(st) { return st === 'done' ? '<span class="chip ok">Completed</span>' : st === 'deferred' ? '<span class="chip gold">Deferred</span>' : ''; }
+function renderQueues() {
+  $('#todayLbl').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  $('#queues').innerHTML = QCATS.map(function (c) {
+    var list = itemsOf(c[0]).slice().sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
+    var open = list.filter(function (x) { return x.st !== 'done'; }).length;
+    var full = c[0] === 'top' && list.length >= 3;
+    var extra = c[0] === 'train' ? trainSummaryLine() : '';
+    return '<div class="card q" data-q="' + c[0] + '"><div class="row sb"><h3>' + c[1] + '</h3><span class="chip">' + open + ' open</span></div>' +
+      '<div class="tags">' + tag(c[3]) + '</div><p class="tiny mut">' + c[2] + '</p>' + extra +
+      '<ul class="list">' + (list.length ? list.map(function (x) {
+        return '<li class="item' + (x.st === 'done' ? ' done' : '') + '"><input type="checkbox" data-qdone="' + x.id + '"' + (x.st === 'done' ? ' checked' : '') + ' aria-label="Mark complete: ' + esc(x.t) + '"><span class="t">' + esc(x.t) +
+          (x.rolled ? ' <span class="chip teal" title="Rolled forward from a deferred day">rolled x' + x.rolled + '</span>' : '') + ' ' + dueChip(x.due) + ' ' + stChip(x.st) + '</span><button class="btn sm" type="button" data-qdel="' + x.id + '" aria-label="Remove item">&times;</button></li>';
+      }).join('') : '<li class="small mut">Nothing here yet.</li>') + '</ul>' +
+      (full ? '<p class="tiny mut" style="margin-top:8px">Top 3 is full. Finish, defer, or remove one to add another.</p>' :
+        '<form class="row qadd" data-qadd="' + c[0] + '" style="margin-top:8px"><input type="text" maxlength="140" placeholder="Add item (no CUI, PII, or mission details)" aria-label="New item for ' + c[1].replace(/&amp;/g, 'and') + '" autocomplete="off" style="flex:2;min-width:150px">' +
+        (c[0] === 'admin' || c[0] === 'train' || c[0] === 'clarify' ? '<input type="date" aria-label="Suspense or due date" style="flex:1;min-width:130px">' : '') + '<button class="btn gold sm" type="submit">Add</button></form>') + '</div>';
+  }).join('');
+  renderEOD(); renderWeekReview();
+}
+$('#queues').addEventListener('submit', function (e) {
+  var f = e.target.closest('[data-qadd]'); if (!f) return; e.preventDefault();
+  var t = f.querySelector('input[type=text]').value.trim(); if (!t) return;
+  var d = f.querySelector('input[type=date]');
+  S.items.push({ id: uid(), cat: f.getAttribute('data-qadd'), t: t, due: d ? d.value : '', st: 'open', rolled: 0, added: dkey() });
+  save(); renderQueues(); buildBrief();
+  var nf = $('[data-qadd="' + f.getAttribute('data-qadd') + '"] input[type=text]'); if (nf) nf.focus();
+});
+$('#queues').addEventListener('change', function (e) {
+  var id = e.target.getAttribute('data-qdone'); if (!id) return;
+  S.items.forEach(function (x) { if (x.id === id) x.st = e.target.checked ? 'done' : 'open'; }); save(); renderQueues(); buildBrief();
+});
+$('#queues').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-qdel]'); if (!b) return;
+  S.items = S.items.filter(function (x) { return x.id !== b.getAttribute('data-qdel'); }); save(); renderQueues(); buildBrief();
+});
+
+/* end-of-day assessment */
+function renderEOD() {
+  var act = S.items.filter(function (x) { return x.cat !== 'ready'; });
+  var closed = S.days[dkey()];
+  $('#eodStatus').className = 'chip ' + (closed ? 'ok' : ''); $('#eodStatus').textContent = closed ? 'Closed out ' + closed.at : 'Not closed out';
+  $('#eodList').innerHTML = act.length ? act.map(function (x) {
+    var cat = QCATS.filter(function (c) { return c[0] === x.cat; })[0];
+    return '<li class="item eod"><span class="t">' + esc(x.t) + ' <span class="tiny mut">' + cat[1].replace(/&amp;/g, '&amp;') + '</span></span><span class="seg" role="group" aria-label="Status for ' + esc(x.t) + '">' +
+      [['done', 'Completed'], ['open', 'Outstanding'], ['deferred', 'Deferred']].map(function (s) { return '<button type="button" data-eod="' + x.id + '" data-st="' + s[0] + '" aria-pressed="' + (x.st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</span></li>';
+  }).join('') : '<li class="small mut">Add items to the Morning Brief lists to assess them here.</li>';
+  var c = act.filter(function (x) { return x.st === 'done'; }).length, o = act.filter(function (x) { return x.st === 'open'; }).length, d = act.filter(function (x) { return x.st === 'deferred'; }).length;
+  $('#eodCounts').innerHTML = '<span class="chip ok">' + c + ' completed</span><span class="chip">' + o + ' outstanding</span><span class="chip gold">' + d + ' deferred</span>';
+  if (document.activeElement !== $('#eodRefl')) $('#eodRefl').value = S.reflDraft || (closed ? closed.r : '');
+}
+$('#eodList').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-eod]'); if (!b) return;
+  var id = b.getAttribute('data-eod'), st = b.getAttribute('data-st');
+  S.items.forEach(function (x) { if (x.id === id) x.st = st; }); save(); renderQueues(); buildBrief();
+});
+$('#eodRefl').addEventListener('input', function () { S.reflDraft = $('#eodRefl').value; save(); });
+$('#eodClose').addEventListener('click', function () {
+  var act = S.items.filter(function (x) { return x.cat !== 'ready'; });
+  var rec = { at: new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), c: [], o: [], d: [], r: ($('#eodRefl').value || '').trim() };
+  act.forEach(function (x) { (x.st === 'done' ? rec.c : x.st === 'deferred' ? rec.d : rec.o).push(x.t); });
+  S.days[dkey()] = rec;
+  S.items = S.items.filter(function (x) { return x.cat === 'ready' || x.st !== 'done'; });
+  S.items.forEach(function (x) { if (x.cat === 'ready') x.st = 'open'; else if (x.st === 'deferred') { x.st = 'open'; x.rolled = (x.rolled || 0) + 1; } });
+  var keys = Object.keys(S.days).sort(); while (keys.length > 120) delete S.days[keys.shift()];
+  S.reflDraft = ''; save(); renderQueues(); buildBrief();
+  toast('Day closed: ' + rec.c.length + ' done, ' + rec.d.length + ' deferred into tomorrow');
+});
+function weekDays() {
+  var start = parseISO(weekKey()), out = [];
+  for (var i = 0; i < 7; i++) { var d = new Date(start.getTime()); d.setDate(d.getDate() + i); var k = dkey(d); if (S.days[k]) out.push([k, S.days[k]]); }
+  return out;
+}
+function renderWeekReview() {
+  var W = weekDays(), c = 0, o = 0, d = 0;
+  W.forEach(function (x) { c += x[1].c.length; o += x[1].o.length; d += x[1].d.length; });
+  var tot = c + o + d, rate = tot ? Math.round(c / tot * 100) : null;
+  var stuck = S.items.filter(function (x) { return (x.rolled || 0) >= 2; });
+  $('#wkReview').innerHTML = '<div class="grid g3"><div class="kpi"><b>' + W.length + '</b><span>days closed out this week</span></div><div class="kpi"><b>' + c + '</b><span>items completed</span></div><div class="kpi"><b>' + (rate === null ? '--' : rate + '%') + '</b><span>completion rate (' + d + ' deferred)</span></div></div>' +
+    (stuck.length ? '<div class="note warn" style="margin-top:10px"><b>Deferred 2+ times:</b> ' + stuck.map(function (x) { return esc(x.t); }).join('; ') + '. Decide, delegate, or ask your leader for clarification.</div>' : '') +
+    '<ul class="list" style="margin-top:10px">' + (W.length ? W.map(function (x) { return '<li class="item"><span class="t"><b>' + x[0] + '</b> ' + x[1].c.length + ' done, ' + x[1].o.length + ' outstanding, ' + x[1].d.length + ' deferred' + (x[1].r ? '<br><span class="small mut">' + esc(x[1].r) + '</span>' : '') + '</span></li>'; }).join('') : '<li class="small mut">Close out a day to start the weekly rollup.</li>') + '</ul>';
+}
+function weekText() {
+  var W = weekDays(), L = ['WEEKLY REVIEW | week of ' + weekKey(), ''];
+  W.forEach(function (x) { L.push(x[0] + ': ' + x[1].c.length + ' completed, ' + x[1].o.length + ' outstanding, ' + x[1].d.length + ' deferred'); if (x[1].c.length) L.push('  Done: ' + x[1].c.join('; ')); if (x[1].r) L.push('  Reflection: ' + x[1].r); });
+  var open = S.items.filter(function (x) { return x.cat !== 'ready'; });
+  L.push('', 'CARRYING INTO NEXT WEEK:'); open.forEach(function (x) { L.push('- ' + x.t + (x.due ? ' (suspense ' + x.due + ')' : '') + (x.rolled ? ' [rolled x' + x.rolled + ']' : '')); });
+  L.push('', 'Questions for my leader:'); itemsOf('clarify').forEach(function (x) { L.push('- ' + x.t); });
+  return L.join('\n');
+}
+$('#wkCopy').addEventListener('click', function () { copyText(weekText(), 'Weekly review copied'); });
+
+function buildBrief() {
+  var pr = S.profile, t = new Date(), c = ppwCalc(S), L = [];
+  L.push('MORNING BRIEF | ' + t.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
+  L.push('SGT' + (pr.mos ? ' (' + pr.mos + ')' : '') + ' | TIG ' + tig() + ' mo | TIS ' + tis() + ' mo');
+  QCATS.forEach(function (q) {
+    var list = itemsOf(q[0]).filter(function (x) { return x.st !== 'done'; });
+    L.push(''); L.push(q[1].replace(/&amp;/g, '&').toUpperCase() + ':');
+    if (!list.length) L.push('- (none)');
+    list.forEach(function (x, i) { L.push((q[0] === 'top' ? (i + 1) + '. ' : '- ') + x.t + (x.due ? ' (suspense ' + x.due + ')' : '') + (x.rolled ? ' [rolled]' : '')); });
+    if (q[0] === 'train') { var ts = trainCounts(); if (ts.over || ts.soon) L.push('- Tracker: ' + ts.over + ' overdue, ' + ts.soon + ' due soon'); }
+  });
+  L.push('');
+  L.push('PROMOTION: ~' + c.total + ' / 800 est. points' + (S.ppw.cutoff ? ' vs. cutoff ' + S.ppw.cutoff : ''));
+  var d = boardDays(); if (d !== null) L.push('BOARD: ' + (d > 0 ? d + ' days out' : d === 0 ? 'TODAY' : 'date passed'));
+  L.push('NEXT MILESTONE: ' + nextMilestone());
+  L.push('');
+  L.push('Tonight: run the End-of-Day Assessment (Completed / Outstanding / Deferred).');
+  var el = $('#briefText'); if (el) el.value = L.join('\n');
+}
+$('#briefBuild').addEventListener('click', function () { buildBrief(); toast('Brief rebuilt'); });
+$('#briefCopy').addEventListener('click', function () { buildBrief(); copyText($('#briefText').value, 'Brief copied'); });
+function appURL() { return location.href.split('#')[0] + '#home'; }
+function renderShortcut() { $('#scUrl').value = appURL(); }
+$('#scCopy').addEventListener('click', function () { copyText(appURL(), 'App link copied'); });
+
+/* ---------- 2. Military Administrative Assistant ---------- */
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function memoDate(iso) { var d = parseISO(iso) || new Date(); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function padTo(s, n) { while (s.length < n) s += ' '; return s; }
+function memoParas(raw) {
+  var out = [], n = 0, sub = 0, letters = 'abcdefghijklmnopqrstuvwxyz';
+  String(raw || '').split(/\n/).forEach(function (line) {
+    var l = line.trim(); if (!l) return;
+    if (/^[-*]\s+/.test(l)) { if (!n) { n = 1; out.push('1. (Main paragraph)'); } out.push('    ' + letters[sub % 26] + '. ' + l.replace(/^[-*]\s+/, '')); sub++; }
+    else { n++; sub = 0; out.push((out.length ? '\n' : '') + n + '. ' + l); }
+  });
+  return { text: out.join('\n'), n: n };
+}
+function buildMemo() {
+  var m = S.memo, W = 66, L = [];
+  function center(s) { var p = Math.max(0, Math.floor((W - s.length) / 2)); return padTo('', p) + s; }
+  L.push(center('DEPARTMENT OF THE ARMY'));
+  if (m.org) L.push(center(m.org.toUpperCase()));
+  if (m.addr1) L.push(center(m.addr1.toUpperCase()));
+  if (m.addr2) L.push(center(m.addr2.toUpperCase()));
+  L.push('');
+  var sym = m.sym || '[OFFICE SYMBOL]', dt = memoDate(m.date);
+  L.push(padTo(sym, Math.max(sym.length + 2, W - dt.length)) + dt);
+  L.push('');
+  if (m.thru) { L.push('MEMORANDUM THRU ' + m.thru); L.push(''); }
+  L.push(m.forWho && m.forWho.toUpperCase() !== 'RECORD' ? 'MEMORANDUM FOR ' + m.forWho : 'MEMORANDUM FOR RECORD');
+  L.push('');
+  L.push('SUBJECT: ' + (m.subj || '[Subject]'));
+  L.push('');
+  var p = memoParas(m.body), body = p.text || '1. [State the purpose and main point first.]', n = p.n || 1;
+  L.push(body);
+  if (m.poc) { L.push(''); L.push((n + 1) + '. The point of contact for this memorandum is the undersigned at ' + m.poc + '.'); }
+  L.push(''); L.push(''); L.push(''); L.push('');
+  var ind = padTo('', 33);
+  L.push(ind + (m.name || '[FIRST M. LAST]').toUpperCase());
+  L.push(ind + (m.rank || 'SGT, USA'));
+  if (m.title) L.push(ind + m.title);
+  var enc = String(m.encl || '').split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (enc.length) { L.push(''); L.push(enc.length > 1 ? enc.length + ' Encls' : 'Encl'); enc.forEach(function (e, i) { L.push(enc.length > 1 ? (i + 1) + '. ' + e : e); }); }
+  return L.join('\n');
+}
+function renderMemo() { $('#memoOut').textContent = buildMemo(); }
+$('#memoForm').addEventListener('input', function () { $$('#memoForm [data-m]').forEach(function (el) { S.memo[el.getAttribute('data-m')] = el.value; }); save(); renderMemo(); });
+function syncMemo() { $$('#memoForm [data-m]').forEach(function (el) { var v = S.memo[el.getAttribute('data-m')]; el.value = v == null ? '' : v; }); renderMemo(); }
+$('#memoCopy').addEventListener('click', function () { copyText(buildMemo(), 'Memo copied'); });
+$('#memoPrint').addEventListener('click', function () { document.body.classList.add('printing'); window.print(); setTimeout(function () { document.body.classList.remove('printing'); }, 500); });
+$('#memoSave').addEventListener('click', function () { S.memos.unshift({ id: uid(), d: dkey(), subj: S.memo.subj || '(no subject)', m: JSON.parse(JSON.stringify(S.memo)) }); S.memos = S.memos.slice(0, 30); save(); renderMemoDrafts(); toast('Draft saved on this device'); });
+$('#memoClear').addEventListener('click', function () { var keep = { name: S.memo.name, rank: S.memo.rank, title: S.memo.title, org: S.memo.org, sym: S.memo.sym }; S.memo = merge(defaults().memo, keep); save(); syncMemo(); });
+function renderMemoDrafts() {
+  $('#memoDrafts').innerHTML = S.memos.length ? S.memos.map(function (x) { return '<li class="item"><span class="t">' + esc(x.subj) + ' <span class="tiny mut">' + x.d + '</span></span><button class="btn sm" type="button" data-mload="' + x.id + '">Load</button><button class="btn sm" type="button" data-mdel="' + x.id + '" aria-label="Delete draft">&times;</button></li>'; }).join('') : '<li class="small mut">No saved drafts.</li>';
+}
+$('#memoDrafts').addEventListener('click', function (e) {
+  var l = e.target.closest('[data-mload]'), d = e.target.closest('[data-mdel]');
+  if (l) { var x = S.memos.filter(function (m) { return m.id === l.getAttribute('data-mload'); })[0]; if (x) { S.memo = merge(defaults().memo, x.m); save(); syncMemo(); toast('Draft loaded'); } }
+  if (d) { S.memos = S.memos.filter(function (m) { return m.id !== d.getAttribute('data-mdel'); }); save(); renderMemoDrafts(); }
+});
+
+var TEMPLATES = {
+  ext: ['Suspense extension request', [['task', 'Task or action'], ['due', 'Current suspense'], ['newdue', 'Requested new suspense'], ['reason', 'Reason (non-sensitive)'], ['status', 'Current progress']],
+    function (f) { return 'Sergeant/Sir/Ma\'am,\n\nI respectfully request an extension of the suspense for ' + f.task + ' from ' + f.due + ' to ' + f.newdue + '.\n\nCurrent status: ' + f.status + '.\nReason: ' + f.reason + '.\n\nIf approved, I will provide a progress update before the new suspense. If the extension cannot be approved, please advise which portion you need first and I will prioritize it.\n\nV/R,\nSGT [Last Name]'; }],
+  status: ['Status update (BLUF)', [['task', 'Task or action'], ['pct', 'Percent complete'], ['done', 'What is complete'], ['next', 'Next steps'], ['need', 'What I need from leadership (or "nothing")'], ['eta', 'Expected completion']],
+    function (f) { return 'BLUF: ' + f.task + ' is ' + f.pct + ' complete and on track for ' + f.eta + '.\n\nCompleted: ' + f.done + '.\nNext steps: ' + f.next + '.\nRequest: ' + f.need + '.\n\nI will send the next update by [date/time].\n\nV/R,\nSGT [Last Name]'; }],
+  train: ['Training or school request', [['course', 'Course, class, or certification'], ['dates', 'Dates or class number'], ['why', 'How it supports the section or my development'], ['cover', 'Plan to cover my duties while away'], ['prereq', 'Prerequisites status']],
+    function (f) { return 'Sergeant/Sir/Ma\'am,\n\nI request approval to attend ' + f.course + ' (' + f.dates + ').\n\nPurpose: ' + f.why + '.\nPrerequisites: ' + f.prereq + '.\nDuty coverage: ' + f.cover + '.\n\nI can provide the course details or a memorandum if needed. Thank you for considering this request.\n\nV/R,\nSGT [Last Name]'; }]
+};
+function renderTpl() {
+  var k = $('#tplSel').value, t = TEMPLATES[k], vals = S.tpl[k] || {};
+  $('#tplFields').innerHTML = t[1].map(function (f) { return '<label class="f">' + esc(f[1]) + '<input type="text" maxlength="160" data-tf="' + f[0] + '" value="' + esc(vals[f[0]] || '') + '" placeholder="[' + esc(f[1]) + ']"></label>'; }).join('');
+  renderTplOut();
+}
+function tplText() { var k = $('#tplSel').value, t = TEMPLATES[k], vals = S.tpl[k] || {}, f = {}; t[1].forEach(function (x) { f[x[0]] = (vals[x[0]] || '').trim() || '[' + x[1] + ']'; }); return t[2](f); }
+function renderTplOut() { $('#tplOut').textContent = tplText(); }
+$('#tplSel').addEventListener('change', renderTpl);
+$('#tplFields').addEventListener('input', function (e) { var k = $('#tplSel').value, f = e.target.getAttribute('data-tf'); if (!f) return; S.tpl[k] = S.tpl[k] || {}; S.tpl[k][f] = e.target.value; save(); renderTplOut(); });
+$('#tplCopy').addEventListener('click', function () { copyText(tplText(), 'Template copied'); });
+
+var CHECKS = {
+  admin: ['Admin Action Prep', 'pw', [
+    ['a1', 'Confirm the requirement, format, and suspense in writing with the person who assigned it', 'nlc'],
+    ['a2', 'Identify the governing regulation or form and confirm it is current on the Army Publishing Directorate (APD)', 'pw'],
+    ['a3', 'Gather supporting documents (keep sensitive personnel data on official systems, not here)', 'pw'],
+    ['a4', 'Draft the action; for memorandums use the AR 25-50 Memo Builder above', 'pw'],
+    ['a5', 'Self-check: spelling, dates, signature block, enclosures, page numbers', 'pw'],
+    ['a6', 'Peer or first-line leader review before routing', 'nlc'],
+    ['a7', 'Route through the correct channel and note the date submitted', 'pw'],
+    ['a8', 'Add a follow-up item to the Daily Hub suspense list', 'pw'],
+    ['a9', 'Keep a personal copy of what you are authorized to keep; file the official copy as directed', 'nlc']]],
+  leli: ['LELI Packet Prep (framework)', 'nlc', [
+    ['l1', 'Confirm with leadership exactly what the LELI packet must contain, who approves it, and the suspense', 'nlc'],
+    ['l2', 'Get the current official checklist or memo of instruction from your leadership or S1', 'nlc'],
+    ['l3', 'List every required form and verify each is the current version on APD', 'pw'],
+    ['l4', 'Gather supporting documents and records (on official systems only)', 'pw'],
+    ['l5', 'Draft any required memorandum with the AR 25-50 Memo Builder', 'pw'],
+    ['l6', 'Complete a line-by-line accuracy review against the official checklist', 'pw'],
+    ['l7', 'First-line leader review and corrections', 'nlc'],
+    ['l8', 'Submit through the chain of command; record the date and expected response', 'pw'],
+    ['l9', 'Set a follow-up reminder in the Daily Hub', 'pw']]]
+};
+function renderChecks() {
+  $('#checklists').innerHTML = Object.keys(CHECKS).map(function (k) {
+    var c = CHECKS[k], done = c[2].filter(function (i) { return S.checks[i[0]]; }).length;
+    return '<div class="card"><div class="row sb"><h3>' + c[0] + '</h3><span class="chip ' + (done === c[2].length ? 'ok' : '') + '">' + done + ' / ' + c[2].length + '</span></div><div class="tags">' + tag(c[1]) + (k === 'leli' ? tag('pw') : tag('nlc')) + '</div>' +
+      (k === 'leli' ? '<div class="note warn" style="margin:8px 0">Conditional hold: the specific contents of this packet depend on your leadership. These are adaptable prep steps until confirmed.</div>' : '') +
+      '<div class="bar" aria-hidden="true" style="margin:8px 0"><i style="width:' + Math.round(done / c[2].length * 100) + '%"></i></div><ul class="list">' + c[2].map(function (i) { var on = !!S.checks[i[0]]; return '<li class="item' + (on ? ' done' : '') + '"><input type="checkbox" data-ck="' + i[0] + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(i[1]) + '"><span class="t">' + esc(i[1]) + (i[2] === 'nlc' ? ' <span class="lbl lbl-nlc sm">Confirm</span>' : '') + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-ckcopy="' + k + '">Copy</button><button class="btn sm" type="button" data-ckreset="' + k + '">Uncheck all</button></div></div>';
+  }).join('');
+}
+$('#checklists').addEventListener('change', function (e) { var k = e.target.getAttribute('data-ck'); if (!k) return; S.checks[k] = e.target.checked; save(); renderChecks(); });
+$('#checklists').addEventListener('click', function (e) {
+  var c = e.target.closest('[data-ckcopy]'), r = e.target.closest('[data-ckreset]');
+  if (c) { var x = CHECKS[c.getAttribute('data-ckcopy')]; copyText([x[0].toUpperCase() + ' | ' + dkey(), ''].concat(x[2].map(function (i) { return (S.checks[i[0]] ? '[x] ' : '[ ] ') + i[1]; })).concat(['', 'Planning aid only. Confirm requirements with leadership.']).join('\n'), 'Checklist copied'); }
+  if (r) { CHECKS[r.getAttribute('data-ckreset')][2].forEach(function (i) { delete S.checks[i[0]]; }); save(); renderChecks(); }
+});
+
+/* ---------- 3. Regulatory Intelligence & Verification ---------- */
+var APD = 'https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=';
+var REG_CHECKED = '11 Dec 2026';
+/* [number, title (as listed on APD), APD publication date, PUB_ID, category, why it matters to an E-5 88M] */
+var REGS = [
+  ['AR 600-8-19', 'Enlisted Promotions and Demotions', '6 Mar 2026', '1030986', 'Promotion & Personnel', 'Promotion eligibility, SSG recommendation zones, and the promotion point worksheet categories.'],
+  ['AR 600-8-22', 'Military Awards', '11 May 2026', '1032924', 'Promotion & Personnel', 'Award criteria and processing; awards feed promotion points.'],
+  ['AR 600-8-2', 'Suspension of Favorable Personnel Actions (FLAG)', '5 Apr 2021', '1021012', 'Promotion & Personnel', 'What a flag is and how it stops promotion, schools, and awards.'],
+  ['AR 623-3', 'Evaluation Reporting System', '14 Feb 2025', '1030520', 'Performance & Evaluations', 'NCOER policy: rating chains, counseling requirements, report types.'],
+  ['DA PAM 623-3', 'Evaluation Reporting System', '12 Feb 2025', '1030524', 'Performance & Evaluations', 'Procedures and how-to for preparing NCOERs.'],
+  ['AR 25-50', 'Preparing and Managing Correspondence', '10 Oct 2020', '1020633', 'Admin & Correspondence', 'Army memorandum format, office symbols, dates, signature blocks.'],
+  ['DA PAM 25-403', 'Army Guide to Recordkeeping', '10 Nov 2022', '1025985', 'Admin & Correspondence', 'How records are kept and filed.'],
+  ['AR 600-20', 'Army Command Policy', '15 Apr 2026', '1032815', 'Leadership & Counseling', 'Chain of command, NCO support channel, SHARP, EO, hazing and bullying policy.'],
+  ['ADP 6-22', 'Army Leadership and the Profession', '31 Jul 2019', '1007609', 'Leadership & Counseling', 'Leadership Requirements Model: attributes and competencies used in NCOERs and boards.'],
+  ['FM 6-22', 'Developing Leaders', '1 Nov 2022', '1025933', 'Leadership & Counseling', 'How leaders develop themselves and their Soldiers.'],
+  ['ATP 6-22.1', 'Providing Feedback: Counseling, Coaching, Mentoring', '13 Feb 2024', '1028389', 'Leadership & Counseling', 'Counseling process and DA Form 4856 use.'],
+  ['TC 7-22.7', 'The Noncommissioned Officer Guide', '19 Aug 2025', '1031676', 'Leadership & Counseling', 'NCO duties, responsibilities, and authority.'],
+  ['DA PAM 600-25', 'U.S. Army Noncommissioned Officer Professional Development Guide', '11 Sep 2023', '1027321', 'Leadership & Counseling', 'NCO career maps and PME by career field.'],
+  ['AR 350-1', 'Army Training and Leader Development', '1 Jun 2025', '1030846', 'Training & Readiness', 'Mandatory training requirements and NCO PME.'],
+  ['FM 7-22', 'Holistic Health and Fitness', '1 Oct 2020', '1020968', 'Training & Readiness', 'H2F system: physical, mental, nutritional, sleep, and spiritual readiness.'],
+  ['AR 600-9', 'The Army Body Composition Program', '16 Jul 2019', '1004922', 'Training & Readiness', 'Body composition standards that can affect promotion eligibility.'],
+  ['AR 670-1', 'Wear and Appearance of Army Uniforms and Insignia', '26 Jan 2021', '1020639', 'Training & Readiness', 'Uniform and grooming standards (with DA PAM 670-1).'],
+  ['ATP 4-11', 'Army Motor Transport Operations', '16 Mar 2026', '1032677', 'Motor Transport & Maintenance', 'Motor transport doctrine for 88M units and leaders.'],
+  ['TC 21-305-20', 'Manual for the Wheeled Vehicle Operator', '12 Jan 2016', '85563', 'Motor Transport & Maintenance', 'Wheeled vehicle operator training and driving fundamentals.'],
+  ['AR 600-55', 'The Army Driver and Operator Standardization Program (Selection, Training, Testing, and Licensing)', '25 Apr 2025', '1029308', 'Motor Transport & Maintenance', 'Driver selection, training, testing, and licensing policy.'],
+  ['ATP 4-01.45', 'Multi-Service Tactics, Techniques, and Procedures for Tactical Convoy Operations', '5 Jun 2026', '1033203', 'Motor Transport & Maintenance', 'Convoy planning and execution techniques.'],
+  ['AR 750-1', 'Army Materiel Maintenance Policy', '29 Apr 2026', '1032239', 'Motor Transport & Maintenance', 'Maintenance policy, including operator PMCS responsibilities.'],
+  ['ATP 5-19', 'Risk Management', '9 Nov 2021', '1024101', 'Safety & Security', 'Five-step risk management process for missions and training.'],
+  ['AR 385-10', 'The Army Safety and Occupational Health Program', '24 Jul 2023', '1024611', 'Safety & Security', 'Army safety program, including motor vehicle safety.'],
+  ['AR 530-1', 'Operations Security', '26 Sep 2014', '3324', 'Safety & Security', 'OPSEC program and individual responsibilities.'],
+  ['AR 25-2', 'Army Cybersecurity', '4 Apr 2019', '1002626', 'Safety & Security', 'Cybersecurity rules for Army information and systems.'],
+  ['AR 380-5', 'Army Information Security Program', '25 Mar 2022', '1021668', 'Safety & Security', 'Classified information and CUI handling.'],
+  ['AR 600-85', 'The Army Substance Abuse Program', '4 Oct 2024', '1029227', 'Safety & Security', 'ASAP policy, prevention, and leader responsibilities.']
+];
+var REG_CATS = ['All'].concat(REGS.map(function (r) { return r[4]; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+var regCat = 'All';
+function renderRegs() {
+  $('#regCats').innerHTML = REG_CATS.map(function (c) { return '<button type="button" class="btn sm' + (c === regCat ? ' gold' : '') + '" data-rc="' + esc(c) + '" aria-pressed="' + (c === regCat) + '">' + esc(c) + '</button>'; }).join('');
+  var q = ($('#regQ').value || '').toLowerCase().trim();
+  var list = REGS.filter(function (r) { return (regCat === 'All' || r[4] === regCat) && (!q || (r[0] + ' ' + r[1] + ' ' + r[5] + ' ' + r[4]).toLowerCase().indexOf(q) >= 0); });
+  $('#regCount').textContent = list.length + ' of ' + REGS.length;
+  $('#regList').innerHTML = list.length ? list.map(function (r) {
+    return '<article class="reg"><div class="row sb"><b class="pub">' + esc(r[0]) + '</b>' + tag('v') + '</div><div class="ttl">' + esc(r[1]) + '</div><p class="small mut">' + esc(r[5]) + '</p>' +
+      '<div class="row sb"><span class="tiny mut">APD publication date: ' + esc(r[2]) + ' &middot; listed Active on APD ' + REG_CHECKED + '</span><a class="btn sm" href="' + APD + r[3] + '" target="_blank" rel="noopener">Open on APD</a></div></article>';
+  }).join('') : '<p class="small mut">No match. Search the full library at <a href="https://armypubs.army.mil/" target="_blank" rel="noopener">armypubs.army.mil</a>.</p>';
+}
+$('#regQ').addEventListener('input', renderRegs);
+$('#regCats').addEventListener('click', function (e) { var b = e.target.closest('[data-rc]'); if (!b) return; regCat = b.getAttribute('data-rc'); renderRegs(); });
+
+function renderCiteLog() {
+  $('#citeList').innerHTML = S.cites.length ? S.cites.map(function (c) {
+    return '<li class="item" style="flex-wrap:wrap"><span class="t"><b>' + esc(c.pub) + (c.para ? ', para ' + esc(c.para) : '') + '</b> ' + tag(c.st) + '<br><span class="small">' + esc(c.q) + '</span><br><span class="tiny mut">Checked ' + esc(c.d) + '</span></span><button class="btn sm" type="button" data-cdel="' + c.id + '" aria-label="Delete">&times;</button></li>';
+  }).join('') : '<li class="small mut">No questions logged yet.</li>';
+}
+$('#citeForm').addEventListener('submit', function (e) {
+  e.preventDefault(); var q = $('#citeQ').value.trim(), pub = $('#citePub').value.trim(); if (!q || !pub) { toast('Add a question and a publication'); return; }
+  S.cites.unshift({ id: uid(), q: q, pub: pub, para: $('#citePara').value.trim(), st: $('#citeSt').value, d: dkey() }); S.cites = S.cites.slice(0, 100); save();
+  $('#citeQ').value = ''; $('#citePara').value = ''; renderCiteLog(); toast('Logged');
+});
+$('#citeList').addEventListener('click', function (e) { var b = e.target.closest('[data-cdel]'); if (!b) return; S.cites = S.cites.filter(function (c) { return c.id !== b.getAttribute('data-cdel'); }); save(); renderCiteLog(); });
 
 /* ---------- profile bar ---------- */
 function renderProfile() {
@@ -387,6 +670,7 @@ $('#packetReset').addEventListener('click', function () { S.packet = {}; save();
 var bd = { q: null, t0: 0, tick: null, secs: 0, rate: { poise: 0, clarity: 0, reg: 0 }, running: false };
 function fmtT(s) { return Math.floor(s / 60) + ':' + pad(s % 60); }
 function initBoard() {
+  var tq = $('#bdTotalQ'); if (tq) tq.textContent = QUESTIONS.length + ' questions';
   $('#bdCat').innerHTML = '<option value="all">All categories</option>' + CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
   var R = [['poise', 'Poise (bearing, voice, eye contact)'], ['clarity', 'Clarity (structure, concise)'], ['reg', 'Regulation citation / accuracy']];
   $('#bdRates').innerHTML = R.map(function (r) { return '<div><div class="small mut">' + r[1] + '</div><div class="rate" data-rate="' + r[0] + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-v="' + n + '" aria-pressed="false" aria-label="' + r[1] + ' ' + n + '">' + n + '</button>'; }).join('') + '</div></div>'; }).join('');
@@ -422,6 +706,65 @@ function renderBoard() {
   $('#bdTable').innerHTML = CATS.map(function (c) { var a = L.filter(function (x) { return x.c === c; }); return '<tr><td>' + esc(c) + '</td><td>' + a.length + '</td><td>' + (a.length ? avg(a, function (x) { return x.p; }).toFixed(1) : '--') + '</td><td>' + (a.length ? avg(a, function (x) { return x.cl; }).toFixed(1) : '--') + '</td><td>' + (a.length ? avg(a, function (x) { return x.r; }).toFixed(1) : '--') + '</td></tr>'; }).join('');
   $('#bdSpark').innerHTML = L.slice(0, 20).reverse().map(function (x) { var v = Math.round((x.p + x.cl + x.r) / 15 * 100); return '<i style="height:' + v + '%" title="' + v + '%"></i>'; }).join('') || '<span class="small mut">Answer a few questions to see your trend.</span>';
 }
+
+/* ---------- 5. NCO Leadership Development (additions) ---------- */
+var Q88 = [
+  ['88M / Motor Transport', 'Which publications govern Army driver selection, training, testing, and licensing, and how do you keep your Soldiers licensed?', ['AR 600-55, The Army Driver and Operator Standardization Program, sets licensing policy; TC 21-305-20 is the Manual for the Wheeled Vehicle Operator.', 'Track each Soldier\'s license and vehicle qualifications, plan training before they are needed, and never dispatch an unlicensed operator.', 'Say you would confirm your unit\'s current licensing process with the driver program manager.']],
+  ['88M / Motor Transport', 'What is PMCS and why does it matter to you as an NCO?', ['Preventive Maintenance Checks and Services: before, during, and after operation checks done with the operator manual for that vehicle.', 'Faults are recorded and reported through the maintenance system so the vehicle is fixed or deadlined correctly.', 'NCOs enforce PMCS to standard, spot-check it, and lead by example. Maintenance policy: AR 750-1.']],
+  ['88M / Motor Transport', 'Walk the board through how you prepare your Soldiers and vehicles for a convoy.', ['Receive the mission and timeline, then plan with risk management (ATP 5-19): identify hazards, assess, develop controls, implement, supervise.', 'Vehicle readiness: PMCS, load securing, fuel, recovery plan. Soldier readiness: licenses, rest, briefing, rehearsals, comms checks.', 'Reference ATP 4-11 for motor transport operations and ATP 4-01.45 for convoy techniques. Keep real mission details off personal devices.']],
+  ['88M / Motor Transport', 'One of your drivers looks exhausted before a long movement. What do you do?', ['Fatigue is a hazard: talk to the Soldier, assess fitness to drive, and do not let mission pressure override safety.', 'Adjust: swap drivers, plan rest stops, use the assistant driver, and update the risk assessment.', 'Inform your leader of the change and the reason. Safety program: AR 385-10.']],
+  ['88M / Motor Transport', 'A vehicle is involved in an accident during an operation. What are your first actions?', ['Safety first: secure the scene, render aid, and call for medical help as needed.', 'Report immediately through the chain of command and follow unit and installation reporting procedures.', 'Preserve facts, do not speculate, and support the Soldiers involved. Follow AR 385-10 and your unit SOP.']],
+  ['88M / Motor Transport', 'How do you build an 88M Soldier into a future NCO?', ['Counsel monthly with clear goals (ATP 6-22.1), give them chances to lead PMCS, briefs, and small teams.', 'Push military and civilian education and licensing on more vehicle types.', 'Connect them with the NCO Professional Development Guide (DA PAM 600-25) for the career map.']],
+  ['Situational Judgment', 'Two leaders give you conflicting suspenses for the same day. What do you do?', ['Do not quietly drop one. Inform both, and ask your first-line leader to set priority.', 'Offer a plan: what you can finish, by when, and what needs more time.', 'Confirm the decision in writing and update your suspense tracker.']]
+];
+QUESTIONS = QUESTIONS.concat(Q88);
+CATS = CATS.concat(['88M / Motor Transport']);
+
+/* counseling prep worksheet */
+var CTYPES = ['Event-oriented', 'Performance', 'Professional growth'];
+function renderCounsel() {
+  $$('#coForm [data-co]').forEach(function (el) { if (document.activeElement !== el) el.value = S.counsel.cur[el.getAttribute('data-co')] || (el.tagName === 'SELECT' ? el.options[0].value : ''); });
+  $('#coList').innerHTML = S.counsel.saved.length ? S.counsel.saved.map(function (c) { return '<li class="item"><span class="t">' + esc(c.type) + ': ' + esc(c.purpose || '(no purpose)') + ' <span class="tiny mut">' + c.d + (c.fu ? ' &middot; follow-up ' + esc(c.fu) : '') + '</span></span><button class="btn sm" type="button" data-coload="' + c.id + '">Load</button><button class="btn sm" type="button" data-codel="' + c.id + '" aria-label="Delete">&times;</button></li>'; }).join('') : '<li class="small mut">No saved prep sheets.</li>';
+}
+function counselText() {
+  var c = S.counsel.cur;
+  return ['COUNSELING PREP (personal notes, not an official record) | ' + dkey(), 'Type: ' + (c.type || CTYPES[0]), '', 'PURPOSE:', c.purpose || '', '', 'KEY POINTS OF DISCUSSION:', c.key || '', '', 'PLAN OF ACTION:', c.plan || '', '', 'LEADER RESPONSIBILITIES:', c.leader || '', '', 'ASSESSMENT (after the session):', c.assess || '', '', 'Follow-up date: ' + (c.fu || '(set one)'), '', 'Record the official session on DA Form 4856 through your chain of command (see ATP 6-22.1).'].join('\n');
+}
+$('#coForm').addEventListener('input', function (e) { var k = e.target.getAttribute('data-co'); if (!k) return; S.counsel.cur[k] = e.target.value; save(); });
+$('#coForm').addEventListener('change', function (e) { var k = e.target.getAttribute('data-co'); if (!k) return; S.counsel.cur[k] = e.target.value; save(); });
+$('#coCopy').addEventListener('click', function () { copyText(counselText(), 'Prep sheet copied'); });
+$('#coSave').addEventListener('click', function () { var c = JSON.parse(JSON.stringify(S.counsel.cur)); c.id = uid(); c.d = dkey(); c.type = c.type || CTYPES[0]; S.counsel.saved.unshift(c); S.counsel.saved = S.counsel.saved.slice(0, 40); save(); renderCounsel(); toast('Prep sheet saved'); });
+$('#coNew').addEventListener('click', function () { S.counsel.cur = {}; save(); renderCounsel(); });
+$('#coFollow').addEventListener('click', function () { var c = S.counsel.cur; if (!c.fu) { toast('Set a follow-up date first'); return; } S.items.push({ id: uid(), cat: 'clarify', t: 'Counseling follow-up: ' + (c.purpose || c.type || 'session'), due: c.fu, st: 'open', rolled: 0, added: dkey() }); save(); renderQueues(); buildBrief(); toast('Follow-up added to the Daily Hub'); });
+$('#coList').addEventListener('click', function (e) {
+  var l = e.target.closest('[data-coload]'), d = e.target.closest('[data-codel]');
+  if (l) { var x = S.counsel.saved.filter(function (c) { return c.id === l.getAttribute('data-coload'); })[0]; if (x) { S.counsel.cur = JSON.parse(JSON.stringify(x)); save(); renderCounsel(); } }
+  if (d) { S.counsel.saved = S.counsel.saved.filter(function (c) { return c.id !== d.getAttribute('data-codel'); }); save(); renderCounsel(); }
+});
+
+/* situational leadership drills */
+var DRILLS = [
+  ['Dispatch under time pressure', 'Your section must roll in 20 minutes. During before-operation PMCS, one of your operators finds a fault that may be a deadline fault. A leader asks if you can "just go."', ['Stop and check the operator manual to confirm whether the fault is a deadline fault; do not guess.', 'Report it to your leader and maintenance with the facts, and offer options: a replacement vehicle, a short delay, or adjusted load plan.', 'Record the fault through the maintenance system so it is tracked.', 'Grounding: AR 750-1 (maintenance policy) and ATP 5-19 (risk management). Safety does not get traded for a timeline without a leader making an informed risk decision.']],
+  ['Tired driver, long haul', 'Before a long movement, one of your drivers tells you they slept about three hours because of a family issue.', ['Thank them for telling you; that is the behavior you want.', 'Treat fatigue as a hazard: swap or pair drivers, plan rest halts, and update the risk assessment.', 'Inform your leader of the change. Check on the family issue privately afterward and point to support resources if needed.', 'Grounding: ATP 5-19 (risk management) and AR 385-10 (safety program).']],
+  ['Expired license', 'You discover that a Soldier assigned to drive tomorrow has an expired operator qualification.', ['Do not dispatch an unqualified operator. Reassign the driving task now.', 'Tell your leader and the unit driver program manager, and get the Soldier scheduled to requalify.', 'Fix the system, not just the case: add license expiration dates to your tracker for every Soldier you lead (on official systems).', 'Grounding: AR 600-55 (driver and operator standardization and licensing).']],
+  ['Conflicting priorities', 'Your platoon leadership gives you one suspense and another NCO in your chain gives you a different task due the same time. You cannot finish both.', ['Do not silently choose. Inform both leaders early and ask your first-line leader to set the priority.', 'Bring a recommendation: what you can finish, by when, and what can move.', 'Confirm the decision in writing and update your Daily Hub suspense list.', 'Grounding: AR 600-20 (chain of command and NCO support channel). This is a Needs Leadership Confirmation item by design.']],
+  ['Slipping performance', 'A strong Soldier in your section has been late twice this week and seems withdrawn.', ['Talk privately first. Ask open questions and listen; look for causes like family, finances, health, or transport.', 'Counsel on the standard with a plan of action and follow-up date; prepare with the Counseling Prep Worksheet.', 'If you see warning signs of crisis, stay with the Soldier and connect them to help (988 then press 1, chaplain, behavioral health) and notify your chain of command.', 'Grounding: ATP 6-22.1 (counseling) and AR 600-20 (command policy).']]
+];
+function renderDrills() {
+  $('#drills').innerHTML = DRILLS.map(function (d, i) {
+    var st = S.drills[i] || {};
+    return '<div class="card drill"><div class="row sb"><h3>' + (i + 1) + '. ' + esc(d[0]) + '</h3>' + (st.r ? '<span class="chip ok">revealed</span>' : '') + '</div><p>' + esc(d[1]) + '</p>' +
+      '<label class="f">Think first: what would you do, in order, and why?<textarea rows="3" maxlength="800" data-dr="' + i + '">' + esc(st.t || '') + '</textarea></label>' +
+      '<div class="row" style="margin-top:8px"><button class="btn teal sm" type="button" data-drv="' + i + '">' + (st.r ? 'Hide' : 'Reveal') + ' doctrine-grounded options</button></div>' +
+      (st.r ? '<div class="reveal" style="margin-top:8px"><div class="tags">' + tag('ai') + tag('nlc') + '</div><ul>' + d[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="tiny mut">Compare with your answer. Your unit SOP and leadership guidance control.</p></div>' : '') + '</div>';
+  }).join('');
+}
+$('#drills').addEventListener('input', function (e) { var i = e.target.getAttribute('data-dr'); if (i === null) return; S.drills[i] = S.drills[i] || {}; S.drills[i].t = e.target.value; save(); });
+$('#drills').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-drv]'); if (!b) return; var i = b.getAttribute('data-drv'); S.drills[i] = S.drills[i] || {};
+  if (!S.drills[i].r && !(S.drills[i].t || '').trim()) { toast('Write your answer first, then reveal'); return; }
+  S.drills[i].r = !S.drills[i].r; save(); renderDrills();
+});
 
 /* ---------- 4. bullets ---------- */
 var FILLER = ['helped', 'assisted', 'responsible for', 'participated', 'worked on', 'tried', 'attended', 'very', 'really', 'stuff', 'things', 'great', 'good', 'hard worker', 'team player', 'went above and beyond', 'always', 'various', 'several', 'numerous', 'many', 'multiple', 'a lot', 'etc'];
@@ -460,14 +803,29 @@ $('#bSave').addEventListener('click', function () {
   if (!$('#bVerify').checked) { toast('Confirm you can verify every fact first'); return; }
   S.bullets.unshift({ id: uid(), type: $('#bType').value, cat: $('#bCat').value, text: lastBullet, d: dkey() }); S.bullets = S.bullets.slice(0, 100); save(); renderLib(); toast('Saved to your library');
 });
-function renderLib() {
-  $('#libCount').textContent = S.bullets.length + ' saved';
-  $('#lib').innerHTML = S.bullets.length ? S.bullets.map(function (b) { return '<li class="item" style="align-items:flex-start;flex-wrap:wrap"><div class="t"><span class="chip teal">' + esc(b.type.toUpperCase()) + '</span> <span class="tiny mut">' + esc(b.cat) + ' &middot; ' + b.d + '</span><div style="margin-top:4px">' + esc(b.text) + '</div></div><div class="row"><button class="btn sm" data-lcp="' + b.id + '" type="button">Copy</button><button class="btn sm" data-ldel="' + b.id + '" type="button" aria-label="Delete bullet">&times;</button></div></li>'; }).join('') : '<li class="mut small">No saved bullets yet.</li>';
-}
 $('#lib').addEventListener('click', function (e) {
   var c = e.target.closest('[data-lcp]'), d = e.target.closest('[data-ldel]');
   if (c) { var b = S.bullets.filter(function (x) { return x.id === c.getAttribute('data-lcp'); })[0]; if (b) copyText(b.text, 'Copied'); }
   if (d) { S.bullets = S.bullets.filter(function (x) { return x.id !== d.getAttribute('data-ldel'); }); save(); renderLib(); }
+});
+
+var IMPACT_PROMPTS = ['[#] miles driven with zero accidents', '[#] vehicles kept fully mission capable', '[#] Soldiers trained or licensed', '[#] hours saved per week', '[#]% readiness increase', '$[#] in equipment accounted for', '[#] PMCS faults found and fixed', '[#] dispatches with zero errors'];
+function renderPrompts() { $('#bPrompts').innerHTML = IMPACT_PROMPTS.map(function (p, i) { return '<button type="button" class="btn sm" data-bp="' + i + '">' + esc(p) + '</button>'; }).join(''); }
+$('#bPrompts').addEventListener('click', function (e) { var b = e.target.closest('[data-bp]'); if (!b) return; var el = $('#bImpact'); el.value = (el.value ? trimEnd(el.value) + ', ' : '') + IMPACT_PROMPTS[+b.getAttribute('data-bp')]; el.focus(); toast('Replace [#] with your real number'); });
+var libFilter = 'All';
+function libList() { return S.bullets.filter(function (b) { return libFilter === 'All' || b.cat === libFilter; }); }
+function renderLib() {
+  $('#libCount').textContent = S.bullets.length + ' saved';
+  $('#libFilter').innerHTML = ['All'].concat(NC_CATS).concat(AW_CATS).filter(function (c) { return c === 'All' || S.bullets.some(function (b) { return b.cat === c; }); }).map(function (c) { return '<option' + (c === libFilter ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+  var L = libList();
+  $('#lib').innerHTML = L.length ? L.map(function (b) { return '<li class="item" style="align-items:flex-start;flex-wrap:wrap"><div class="t"><span class="chip teal">' + esc(b.type.toUpperCase()) + '</span> <span class="tiny mut">' + esc(b.cat) + ' &middot; ' + b.d + '</span><div style="margin-top:4px">' + esc(b.text) + '</div></div><div class="row"><button class="btn sm" data-lcp="' + b.id + '" type="button">Copy</button><button class="btn sm" data-ldel="' + b.id + '" type="button" aria-label="Delete bullet">&times;</button></div></li>'; }).join('') : '<li class="mut small">No saved accomplishments yet.</li>';
+}
+$('#libFilter').addEventListener('change', function () { libFilter = $('#libFilter').value; renderLib(); });
+function libText() { var L = ['ACCOMPLISHMENTS LOG | exported ' + dkey(), '']; libList().forEach(function (b) { L.push('[' + b.d + '] ' + b.cat); L.push('- ' + b.text); L.push(''); }); L.push('Verify every fact before it goes into an NCOER or award. See AR 623-3 and DA PAM 623-3.'); return L.join('\n'); }
+$('#libCopy').addEventListener('click', function () { if (!S.bullets.length) { toast('Save a bullet first'); return; } copyText(libText(), 'Log copied'); });
+$('#libExport').addEventListener('click', function () {
+  if (!S.bullets.length) { toast('Save a bullet first'); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([libText()], { type: 'text/plain;charset=utf-8' })); a.download = 'accomplishments-log-' + dkey() + '.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500); toast('Log downloaded');
 });
 
 /* ---------- 5. education / career ---------- */
@@ -517,13 +875,14 @@ $('#ciClear').addEventListener('click', function () { if (confirm('Delete all ch
 
 /* ---------- render orchestration ---------- */
 function renderDerived() { renderProfile(); renderPPW(); renderEdu(); buildBrief(); }
-function renderAll() { syncInputs(); renderMission(); renderProfile(); renderAwards(); renderPPW(); renderBoard(); renderLib(); renderEdu(); renderRanks(); renderOfficer(); renderCheckins(); }
+function renderAll() { syncInputs(); renderProfile(); renderQueues(); syncMemo(); renderMemoDrafts(); renderTpl(); renderChecks(); renderRegs(); renderCiteLog(); renderAwards(); renderPPW(); renderBoard(); renderCounsel(); renderDrills(); renderLib(); renderTraining(); renderEdu(); renderRanks(); renderOfficer(); renderCheckins(); buildBrief(); renderShortcut(); }
 
 /* ---------- boot ---------- */
-load(); applyTheme(); applyBanner(); initBoard(); initBullets(); renderAwards();
+load(); applyTheme(); applyBanner(); fillTags(); initBoard(); initBullets(); renderPrompts(); renderAwards();
+$('#trWin').value = S.trainWin || 30;
 renderAll(); syncInputs();
-var h = (location.hash || '').slice(1); if (TABS.indexOf(h) >= 0) showTab(h, false); else showTab('mission', false);
+var h = (location.hash || '').slice(1); if (h === 'mission') h = 'home'; if (TABS.indexOf(h) >= 0) showTab(h, false); else showTab('home', false);
 window.addEventListener('pagehide', function () { if (bd.running) stopTimer(true); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
-window.__mil = { buildICS: buildICS, ppw: function () { return ppwCalc(S); }, aft: aftPoints };
+window.__mil = { buildICS: buildICS, ppw: function () { return ppwCalc(S); }, aft: aftPoints, memo: buildMemo, trainCounts: trainCounts };
 })();
