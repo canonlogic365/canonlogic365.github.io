@@ -584,4 +584,72 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
+
+  /* 12. Workflow checklist (saved in localStorage, with reset and print) */
+  document.querySelectorAll("[data-checklist]").forEach(function (box) {
+    const key = box.getAttribute("data-checklist-key") || "canon-checklist";
+    const items = Array.prototype.slice.call(box.querySelectorAll("[data-checklist-item]"));
+    const progress = box.querySelector("[data-checklist-progress]");
+    const bar = box.querySelector("[data-checklist-bar]");
+    const resetBtn = box.querySelector("[data-checklist-reset]");
+    const printBtn = box.querySelector("[data-checklist-print]");
+    if (!items.length) return;
+
+    function readSaved() {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function save() {
+      const state = {};
+      items.forEach(function (input) {
+        state[input.getAttribute("data-checklist-item")] = input.checked;
+      });
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch (e) {
+        /* Storage unavailable (private mode); ticks still work for this visit. */
+      }
+    }
+
+    function updateProgress() {
+      const done = items.filter(function (input) { return input.checked; }).length;
+      if (progress) {
+        progress.textContent = done === items.length
+          ? "All " + items.length + " steps checked. Nice work."
+          : done + " of " + items.length + " steps checked";
+      }
+      if (bar) bar.style.width = Math.round((done / items.length) * 100) + "%";
+    }
+
+    const saved = readSaved();
+    items.forEach(function (input) {
+      input.checked = saved[input.getAttribute("data-checklist-item")] === true;
+      input.addEventListener("change", function () {
+        save();
+        updateProgress();
+      });
+    });
+    updateProgress();
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        items.forEach(function (input) { input.checked = false; });
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+        updateProgress();
+        items[0].focus();
+      });
+    }
+
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+  });
 })();

@@ -13,6 +13,21 @@
     "published": true
   },
   {
+    "id": "4zl4eG4e8MU",
+    "title": "Building a Customized Learning App for Your Child (Part 1)",
+    "goal": "Parents & Homeschool",
+    "duration": "18:45",
+    "summary": "Part 1 of a no-coding walkthrough: gather exact curriculum standards, set up a Claude project with parallel background threads, dictate a kid-first brief, and start builds for two grades side by side.",
+    "chapters": [
+      "Pull exact curriculum data first",
+      "Set up a Claude project with parallel threads",
+      "Dictate a kid-first prompt",
+      "Connect your Downloads folder",
+      "Run two grades side by side"
+    ],
+    "published": true
+  },
+  {
     "id": "",
     "title": "Grade 3 TEKS Practice at Home (Parent Walkthrough)",
     "goal": "Parents & Homeschool",

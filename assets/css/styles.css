@@ -1177,3 +1177,257 @@ p {
   pointer-events: auto;
   transform: translateY(0);
 }
+
+/* Featured workflow: learning app video, written guide, checklist */
+.workflow-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.workflow-feature-grid .video-facade {
+  margin-bottom: 0;
+}
+
+.workflow-guide {
+  margin-top: 44px;
+}
+
+.workflow-guide > h2,
+.workflow-checklist h2 {
+  font-size: 1.5rem;
+}
+
+.workflow-steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.workflow-step {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.workflow-step-num {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid var(--border-strong);
+}
+
+.workflow-step h3 {
+  margin: 6px 0 8px;
+  font-size: 1.12rem;
+}
+
+.workflow-step p {
+  margin: 0 0 8px;
+}
+
+.workflow-step ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+}
+
+.workflow-step li + li {
+  margin-top: 6px;
+}
+
+.workflow-guide a,
+.workflow-feature-copy a:not(.btn) {
+  color: var(--teal);
+}
+
+.workflow-checklist {
+  margin-top: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.checklist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.checklist-head h2 {
+  margin: 0 0 4px;
+}
+
+.checklist-progress {
+  margin: 0;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.checklist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.checklist-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin: 16px 0 8px;
+}
+
+.checklist-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  transition: width 0.25s ease;
+}
+
+.checklist-items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.checklist-item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.checklist-item input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.checklist-item:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.checklist-item:has(input:checked) span {
+  text-decoration: line-through;
+  text-decoration-color: var(--teal);
+  color: var(--text-muted);
+}
+
+.checklist-note {
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 960px) {
+  .workflow-feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .workflow-feature-grid,
+  .workflow-checklist {
+    padding: 16px;
+  }
+
+  .workflow-step {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .workflow-step-num {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+}
+
+@media print {
+  body,
+  html {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .site-header,
+  .site-footer,
+  .mobile-fab,
+  .skip-link,
+  .video-facade,
+  .workflow-feature-copy .btn-group,
+  .checklist-actions,
+  .checklist-bar,
+  body > main > section:not(.workflow-featured) {
+    display: none !important;
+  }
+
+  .workflow-featured,
+  .workflow-feature-grid,
+  .workflow-step,
+  .workflow-checklist,
+  .checklist-item {
+    background: #ffffff !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    border-color: #cccccc !important;
+    backdrop-filter: none !important;
+  }
+
+  .workflow-featured p,
+  .workflow-featured li,
+  .workflow-featured span,
+  .workflow-featured h1,
+  .workflow-featured h2,
+  .workflow-featured h3,
+  .workflow-featured a {
+    color: #111111 !important;
+  }
+
+  .workflow-step,
+  .workflow-checklist {
+    break-inside: avoid;
+  }
+
+  .checklist-item input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: checkbox;
+  }
+}
