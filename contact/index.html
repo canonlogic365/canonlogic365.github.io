@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Canon Logic Company</title>
+  <meta name="description" content="Request access to Canon Logic tools or book a free 20-minute AI consultation.">
+  <meta property="og:title" content="Contact | Canon Logic Company">
+  <meta property="og:description" content="Request access to Canon Logic tools or book a free 20-minute AI consultation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://canonlogic365.github.io/contact/">
+  <meta name="theme-color" content="#0B1020">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-root="../">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">CL</span>
+        <span>Canon Logic</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links" data-nav-links>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../products/index.html">Products</a></li>
+          <li><a href="../apps/index.html">Canon Lab</a></li>
+          <li><a href="../workflows/index.html">Workflows</a></li>
+          <li><a href="../about/index.html">About</a></li>
+          <li><a href="../contact/index.html" aria-current="page">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme" title="Switch theme"></button>
+        <a class="btn btn-primary btn-sm nav-cta-desktop" href="../contact/index.html">Talk to me (free)</a>
+        <button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Contact &amp; Free Consultation</div>
+          <h1>Request access or ask a plain question.</h1>
+          <p class="lead">Tell me what you want to try. I read every note myself and reply within 2 business days.</p>
+        </div>
+
+        <div class="grid-2" style="align-items: start;">
+          <div class="card" style="padding: 28px;">
+            <h2>Send a message</h2>
+
+            <div data-fs-success role="status" aria-live="polite" style="margin-bottom: 14px;">Thanks, I'll reply soon.</div>
+            <div data-fs-error role="alert" style="margin-bottom: 14px;"></div>
+
+            <form id="contact-form" class="form-grid" action="https://formspree.io/f/xzegeabk" method="POST" data-contact-form>
+              <input type="hidden" name="_subject" value="Canon Logic site request">
+
+              <div class="hp-field" aria-hidden="true">
+                <label for="hp-website">Leave this blank</label>
+                <input id="hp-website" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="contact-name">Your name</label>
+                <input id="contact-name" type="text" name="name" required placeholder="First name is fine" data-fs-field>
+                <span data-fs-error="name"></span>
+              </div>
+
+              <div class="field">
+                <label for="contact-email">Email address</label>
+                <input id="contact-email" type="email" name="email" required placeholder="you@example.com" data-fs-field>
+                <span data-fs-error="email"></span>
+              </div>
+
+              <div class="field">
+                <label for="contact-role">I am a...</label>
+                <select id="contact-role" name="role" required data-fs-field>
+                  <option value="Parent / homeschooler">Parent / homeschooler</option>
+                  <option value="Small business">Small business</option>
+                  <option value="Learning AI">Learning AI</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span data-fs-error="role"></span>
+              </div>
+
+              <div class="field">
+                <label for="contact-product">What are you interested in?</label>
+                <select id="contact-product" name="product" data-fs-field>
+                  <option value="not-sure">Not sure yet</option>
+                  <option value="canon-os">Canon Logic OS</option>
+                  <option value="masterclass">AI Masterclass</option>
+                  <option value="teks-lab">TEKS Home Learning Lab</option>
+                  <option value="workflow-packs">Workflow Packs</option>
+                  <option value="consultation">Free Consultation (20 min)</option>
+                  <option value="tax-guide">Canon Tax Guide</option>
+                  <option value="verba-detect">Verba Detect</option>
+                </select>
+                <span data-fs-error="product"></span>
+              </div>
+
+              <div class="field">
+                <label for="contact-message">What job do you want help with?</label>
+                <textarea id="contact-message" name="message" required placeholder="One or two sentences is plenty." data-fs-field></textarea>
+                <span data-fs-error="message"></span>
+              </div>
+
+              <button class="btn btn-primary" type="submit" data-fs-submit-btn>Send request</button>
+
+              <noscript>
+                <p style="font-size: 0.88rem; margin: 8px 0 0;">JavaScript is turned off. Submitting this form will send directly via Formspree, or you can email <a href="mailto:canonlogic365@gmail.com?subject=Canon%20Logic%20site%20request">canonlogic365@gmail.com</a> directly.</p>
+              </noscript>
+            </form>
+          </div>
+
+          <div style="display: grid; gap: 20px;">
+            <div class="card" style="padding: 28px;">
+              <h2>Free 20-minute AI consult</h2>
+              <p>Bring one real task from work or home. We will look at what AI can realistically help with, what to skip, and the simplest next step.</p>
+              <div class="honest-note">Straight advice, not a sales pitch and not a done-for-you build on the call.</div>
+              <div data-calendly-wrap style="margin-top: 14px;">
+                <iframe data-calendly-frame src="https://calendly.com/canonlogic365" title="Book a free 20-minute AI consultation" style="width: 100%; height: 600px; border: 1px solid var(--border); border-radius: 12px; background: #ffffff;" loading="lazy"></iframe>
+                <p style="font-size: 0.88rem; margin: 12px 0 0;">Calendar not loading? <a data-calendly-link href="https://calendly.com/canonlogic365" target="_blank" rel="noopener noreferrer">Open Calendly in a new tab</a>.</p>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 24px;">
+              <h3>Direct email</h3>
+              <p style="margin-bottom: 8px;">Prefer your own email app? Once your public address is set in <code>data/site.json</code>, it links right here:</p>
+              <p style="margin: 0;"><a href="mailto:canonlogic365@gmail.com?subject=Canon%20Logic%20site%20request" data-site-email>canonlogic365@gmail.com</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="../index.html" style="margin-bottom: 12px;">
+            <span class="brand-mark" aria-hidden="true">CL</span>
+            <span>Canon Logic Company</span>
+          </a>
+          <p style="max-width: 40ch; font-size: 0.92rem;">Personal AI for people who don't code. Practical browser tools, printable learning labs, and calm workflows built for real life.</p>
+          <p style="font-size: 0.84rem; color: var(--text-subtle);">Built with Claude and Grok. Every tool and page is directed and reviewed by a human before it goes live.</p>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">Explore</h3>
+          <ul class="footer-links">
+            <li><a href="../products/index.html">Products &amp; Tools</a></li>
+            <li><a href="../apps/index.html">Canon Lab (Live Apps)</a></li>
+            <li><a href="../workflows/index.html">Workflow Videos</a></li>
+            <li><a href="../about/index.html">About Jonathon</a></li>
+            <li><a href="../contact/index.html">Contact &amp; Free Consult</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">Connect</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.youtube.com/@CanonLogic-w3w" data-site-youtube target="_blank" rel="noopener noreferrer">YouTube Channel</a></li>
+            <li><a href="https://github.com/canonlogic365" target="_blank" rel="noopener noreferrer">GitHub (canonlogic365)</a></li>
+            <li><a href="../contact/index.html" data-site-email>Email via Contact Page</a></li>
+            <li><a href="../privacy/index.html">Privacy Note</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Canon Logic Company LLC. All rights reserved.</span>
+        <span>TEKS learning tools are not affiliated with the Texas Education Agency (TEA).</span>
+      </div>
+    </div>
+  </footer>
+
+  <a class="btn btn-primary mobile-fab" href="../contact/index.html">Talk to me</a>
+  <script>
+    window.formspree =
+      window.formspree ||
+      function () {
+        (formspree.q = formspree.q || []).push(arguments);
+      };
+    formspree("initForm", { formElement: "#contact-form", formId: "xzegeabk" });
+  </script>
+  <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>
