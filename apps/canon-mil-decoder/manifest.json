@@ -1,0 +1,29 @@
+{
+  "name": "Canon MIL-DECODER v2.0",
+  "short_name": "MIL-DECODER",
+  "description": "Personal Army E-5 to E-6 advancement and daily mission companion. Offline-first, all data stays on your device.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1424",
+  "theme_color": "#0B1424",
+  "categories": [
+    "productivity",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
