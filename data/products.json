@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "canon-os",
+    "name": "Canon Logic OS",
+    "tagline": "A personal AI home screen for your day, bills, email, and projects.",
+    "status": "Early access",
+    "audiences": ["small-business", "learning-ai"],
+    "featured": true,
+    "summary": "A structured set of everyday workspaces built around Claude. Launch your morning routine, track habits, draft mail, and keep your tools in one calm place.",
+    "honestLimit": "Built on Claude, so it requires your own Claude account. Setup is guided, not one-click.",
+    "whatItDoes": [
+      "Organizes recurring daily workflows into one launcher",
+      "Connects planning, writing, learning, and finance tools",
+      "Keeps your prompts consistent instead of starting from blank chats"
+    ],
+    "whatItDoesnt": [
+      "Does not run without a Claude account",
+      "Does not replace your own judgment or review before sending messages",
+      "Does not auto-connect to private bank or email accounts without you"
+    ],
+    "liveUrl": "",
+    "checkoutUrl": "",
+    "checkoutLabel": "Buy access",
+    "priceLabel": ""
+  },
+  {
+    "slug": "masterclass",
+    "name": "AI Masterclass",
+    "tagline": "Source-first, one-section-at-a-time learning for Claude and GPT.",
+    "status": "Early access",
+    "audiences": ["learning-ai", "parents"],
+    "featured": true,
+    "summary": "A structured study protocol that turns dense topics into short briefs, guided practice reps, honest grading, and clean notes you can actually review.",
+    "honestLimit": "Designed to strengthen understanding, not to replace a teacher, classroom, or accredited school.",
+    "whatItDoes": [
+      "Breaks hard topics into one clear section at a time",
+      "Uses practice reps and direct feedback before moving on",
+      "Builds clean study notes you keep for review"
+    ],
+    "whatItDoesnt": [
+      "Not an accredited school or substitute for a teacher",
+      "Will not do the thinking for you if you skip the practice reps",
+      "Does not guarantee exam scores"
+    ],
+    "liveUrl": "",
+    "checkoutUrl": "",
+    "checkoutLabel": "Buy Masterclass",
+    "priceLabel": ""
+  },
+  {
+    "slug": "teks-lab",
+    "name": "TEKS Home Learning Lab",
+    "tagline": "Grade 3 practice, printable lessons, and answer keys where parents stay in control.",
+    "status": "Early access (Grade 3 first)",
+    "audiences": ["parents"],
+    "featured": true,
+    "summary": "Browser-based learning hub and printable worksheets aligned to Texas Essential Knowledge and Skills (TEKS). Progress stays in your browser with no student accounts.",
+    "honestLimit": "Aligned to TEKS for home practice. Not affiliated with the Texas Education Agency (TEA).",
+    "whatItDoes": [
+      "Gives parents printable lessons, practice sheets, and answer keys",
+      "Runs locally in the browser with no student login required",
+      "Lets parents pace Grade 3 topics at home"
+    ],
+    "whatItDoesnt": [
+      "Not affiliated with or endorsed by the Texas Education Agency (TEA)",
+      "Not a full accredited curriculum on its own",
+      "Does not sync student records to any cloud server"
+    ],
+    "liveUrl": "https://canonlogic365.github.io/Home-learning/",
+    "checkoutUrl": "",
+    "checkoutLabel": "Buy pack",
+    "priceLabel": ""
+  },
+  {
+    "slug": "workflow-packs",
+    "name": "Workflow Packs",
+    "tagline": "Focused, single-job AI workflows delivered ready to copy and run.",
+    "status": "Coming soon",
+    "audiences": ["small-business", "learning-ai", "parents"],
+    "featured": true,
+    "summary": "Practical, one-job Canon packs for weekly planning, inbox triage, study prep, and clean writing. Each pack explains what it does, how to test it, and where it stops.",
+    "honestLimit": "Delivered by email or gated link once ready. Each pack handles one specific job, not everything at once.",
+    "whatItDoes": [
+      "Gives you a tested prompt and checklist for one clear job",
+      "Includes plain-English setup steps for non-coders",
+      "Shows example inputs and outputs before you try it"
+    ],
+    "whatItDoesnt": [
+      "Does not run automatically in the background by itself",
+      "Not a custom software build for your business",
+      "No paid files are hosted in this public repository"
+    ],
+    "liveUrl": "",
+    "checkoutUrl": "",
+    "checkoutLabel": "Buy pack",
+    "priceLabel": ""
+  },
+  {
+    "slug": "consultation",
+    "name": "Free Consultation (20 min)",
+    "tagline": "A plain-English 20-minute call to map out your first real AI workflow.",
+    "status": "Open",
+    "audiences": ["small-business", "learning-ai", "parents"],
+    "featured": true,
+    "summary": "Bring one real bottleneck from work or home. We walk through what AI can realistically help with, what to skip, and the simplest next step you can run yourself.",
+    "honestLimit": "Straight advice and a clear plan, not a done-for-you build during the 20-minute call.",
+    "whatItDoes": [
+      "Pinpoints one practical workflow worth starting with",
+      "Helps you avoid overpriced tools you do not need",
+      "Leaves you with a clear next step you can try the same day"
+    ],
+    "whatItDoesnt": [
+      "Not a sales pitch or pressure call",
+      "Not a done-for-you implementation session",
+      "Not legal, tax, or medical advice"
+    ],
+    "liveUrl": "",
+    "checkoutUrl": "",
+    "checkoutLabel": "Book session",
+    "priceLabel": ""
+  },
+  {
+    "slug": "tax-guide",
+    "name": "Canon Tax Guide",
+    "tagline": "A private, on-device Form 1040 walkthrough that explains every line.",
+    "status": "Free tool (in review)",
+    "audiences": ["small-business", "learning-ai"],
+    "featured": true,
+    "summary": "A self-contained browser walkthrough covering Form 1040 basics, life-event questions, and simplified Schedule C concepts. Runs on your device so your numbers never leave your screen.",
+    "honestLimit": "Educational walkthrough only, not tax advice. Does not e-file. 2026 figures reflect IRS draft instructions.",
+    "whatItDoes": [
+      "Explains Form 1040 lines and where each number comes from",
+      "Runs locally in the browser with no data sent to a server",
+      "Holds unknown values open instead of guessing zero"
+    ],
+    "whatItDoesnt": [
+      "Not tax advice and not a substitute for a CPA or tax preparer",
+      "Does not e-file returns or cover state returns, Schedule E rentals, or crypto",
+      "2026 numbers are based on IRS draft instructions and may change"
+    ],
+    "liveUrl": "",
+    "checkoutUrl": "",
+    "checkoutLabel": "",
+    "priceLabel": ""
+  },
+  {
+    "slug": "verba-detect",
+    "name": "Verba Detect",
+    "tagline": "Spot machine-sounding phrasing and rewrite it into plain human voice.",
+    "status": "Free tool (in review)",
+    "audiences": ["learning-ai", "small-business", "parents"],
+    "featured": true,
+    "summary": "Paste a draft to see which sentences read like generic AI patterns and why, then run a rule-based Quick Clean into Plain, Casual, Professional, or your own voice.",
+    "honestLimit": "Pattern guess only, never proof of authorship. Scores are capped at 5 to 95, and Quick Clean is rule-based.",
+    "whatItDoes": [
+      "Highlights common machine-sounding phrasing patterns with plain explanations",
+      "Offers fast rule-based cleanup into simpler wording",
+      "Runs entirely in your browser with no account or API required"
+    ],
+    "whatItDoesnt": [
+      "Never proof that a person or AI wrote a passage",
+      "Should not be used to accuse or grade students",
+      "Cannot fix weak structure or missing ideas on its own"
+    ],
+    "liveUrl": "",
+    "checkoutUrl": "",
+    "checkoutLabel": "",
+    "priceLabel": ""
+  }
+]

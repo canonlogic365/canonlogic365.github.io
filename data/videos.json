@@ -1,0 +1,41 @@
+[
+  {
+    "id": "qnuMs94FUkA",
+    "title": "Practical AI for Non-Coders: My Real Workflow, Unedited",
+    "goal": "Learning AI",
+    "duration": "Full walkthrough",
+    "summary": "Watch a real Canon workflow from start to finish with zero edits, showing how a non-coder structures a task and checks the output.",
+    "chapters": [
+      "Framing a real problem",
+      "Running a structured Canon",
+      "Checking what AI got wrong"
+    ],
+    "published": true
+  },
+  {
+    "id": "",
+    "title": "Grade 3 TEKS Practice at Home (Parent Walkthrough)",
+    "goal": "Parents & Homeschool",
+    "duration": "Coming soon",
+    "summary": "A short walkthrough showing how to print a Grade 3 lesson, run practice without student logins, and check the answer key.",
+    "chapters": [
+      "Picking a TEKS skill",
+      "Printing lesson + key",
+      "Keeping the parent in control"
+    ],
+    "published": false
+  },
+  {
+    "id": "",
+    "title": "Inside Canon Logic OS: Organizing a Small Business Week",
+    "goal": "Small Business",
+    "duration": "Coming soon",
+    "summary": "How a personal AI home screen handles weekly planning, email drafts, and recurring checklists without giving up human review.",
+    "chapters": [
+      "Morning routine setup",
+      "Drafting without auto-sending",
+      "Tracking follow-ups"
+    ],
+    "published": false
+  }
+]
