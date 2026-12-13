@@ -12,7 +12,28 @@
     "secondaryLabel": "Open Library",
     "accent": "teal",
     "device": "tablet",
-    "screenMetrics": ["Grade 3 TEKS", "Printable Sheets", "No Login"]
+    "screenMetrics": [
+      "Grade 3 TEKS",
+      "Printable Sheets",
+      "No Login"
+    ]
+  },
+  {
+    "id": "canon-spark",
+    "name": "Canon Spark (Grades 3-5)",
+    "category": "Learning",
+    "status": "Live",
+    "pwa": false,
+    "tagline": "Kid-safe AI learning playground: AI Gym missions, 6 science lab sims, mini games you steer with prompts, and an offline Ask Chat.",
+    "honestNote": "No accounts, no ads, no trackers, no live AI. Everything stays on the device. A Parent Deck with a PIN is a family gate, not strong security.",
+    "liveUrl": "https://canonlogic365.github.io/spark/",
+    "accent": "gold",
+    "device": "tablet",
+    "screenMetrics": [
+      "Grades 3-5",
+      "Offline Chat",
+      "Parent Deck"
+    ]
   },
   {
     "id": "canon-fitness-pro",
@@ -25,7 +46,11 @@
     "liveUrl": "https://canonlogic365.github.io/Canon-fitness/",
     "accent": "gold",
     "device": "phone",
-    "screenMetrics": ["Readiness Check", "Smart Swaps", "Offline PWA"]
+    "screenMetrics": [
+      "Readiness Check",
+      "Smart Swaps",
+      "Offline PWA"
+    ]
   },
   {
     "id": "brain-gym",
@@ -38,7 +63,11 @@
     "liveUrl": "https://canonlogic365.github.io/Brain-Gym/",
     "accent": "teal",
     "device": "phone",
-    "screenMetrics": ["11 Games", "Daily 3-Game Set", "Offline PWA"]
+    "screenMetrics": [
+      "11 Games",
+      "Daily 3-Game Set",
+      "Offline PWA"
+    ]
   },
   {
     "id": "foodspace",
@@ -51,7 +80,11 @@
     "liveUrl": "https://canonlogic365.github.io/FoodSpace-/",
     "accent": "gold",
     "device": "phone",
-    "screenMetrics": ["Recipe Vault", "Cook Mode Timers", "Offline PWA"]
+    "screenMetrics": [
+      "Recipe Vault",
+      "Cook Mode Timers",
+      "Offline PWA"
+    ]
   },
   {
     "id": "tax-guide-preview",
@@ -65,7 +98,11 @@
     "detailPath": "../products/tax-guide/",
     "accent": "gold",
     "device": "laptop",
-    "screenMetrics": ["On-Device Only", "Line Sources", "In Review"]
+    "screenMetrics": [
+      "On-Device Only",
+      "Line Sources",
+      "In Review"
+    ]
   },
   {
     "id": "verba-detect-preview",
@@ -79,7 +116,11 @@
     "detailPath": "../products/verba-detect/",
     "accent": "teal",
     "device": "laptop",
-    "screenMetrics": ["No Account", "Quick Clean", "In Review"]
+    "screenMetrics": [
+      "No Account",
+      "Quick Clean",
+      "In Review"
+    ]
   },
   {
     "id": "arrow-escape",
@@ -94,7 +135,11 @@
     "secondaryLabel": "Full 6-Game Pack",
     "accent": "teal",
     "device": "phone",
-    "screenMetrics": ["6 Puzzles", "Instant Play", "Touch Ready"]
+    "screenMetrics": [
+      "6 Puzzles",
+      "Instant Play",
+      "Touch Ready"
+    ]
   },
   {
     "id": "planetfall",
@@ -107,6 +152,10 @@
     "liveUrl": "https://canonlogic365.github.io/Planet-Fall/",
     "accent": "gold",
     "device": "laptop",
-    "screenMetrics": ["Three.js 3D", "13 Maps", "Touch Controls"]
+    "screenMetrics": [
+      "Three.js 3D",
+      "13 Maps",
+      "Touch Controls"
+    ]
   }
 ]
