@@ -1,0 +1,48 @@
+
+.vInstall {background:var(--panel);color:var(--ink);border-color:var(--line);font-size:14px;padding:6px 12px;line-height:1.3;text-align:left;flex-shrink:0}
+.vInstall small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.vDot{background:#ffb361;width:8px;height:8px;border-radius:50%}
+.vDot.ready{background:#28cd9d;box-shadow:0 0 0 3px #28cd9d18}
+.vReady{color:var(--accent)}
+.vPage{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vQuick{font:500 1rem/1.5 Manrope,sans-serif;color:white;background:#081531b8;display:block;border:1px solid #b3d3ff55;border-radius:14px;padding:12px 15px;resize:vertical;min-height:64px;height:76px;margin-top:18px;backdrop-filter:blur(10px)}
+.vQuick::placeholder{color:#c1d4f5}
+.herotext{width:min(76%,755px);max-width:none;padding-block:28px}
+.hero .actions{margin-top:14px}
+.hero h1{font-size:clamp(2.1rem,3.45vw,3.4rem)}
+.vTools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vTools button{min-height:37px;padding:6px 11px;color:var(--accent);background:var(--tint);border:1px solid transparent;font-size:14px}
+.vTools button:hover{border-color:var(--accent)}
+.vHint{line-height:1.5;font-size:13px}
+.vReview .tip{margin-bottom:12px}
+.vSave{padding-inline:10px;margin-right:4px}
+.vApply{position:sticky;bottom:-1px;background:var(--panel);padding:10px 0;margin-bottom:-4px;box-shadow:0 -6px 10px var(--panel)}
+.vApply button{flex:1 0 auto}
+.dialog,dialog{overscroll-behavior:contain}
+.paperTools,.paperEnd{flex-wrap:wrap}
+.split p,.split textarea{overflow-wrap:anywhere}
+.bodycopy{min-height:34dvh}
+.top .compact{flex-shrink:0}
+@media(max-width:960px){.herotext{width:87%}.top .compact span{display:none}.top{gap:8px}}
+@media(max-width:740px){
+.top{gap:3px;padding:0 10px}
+.top .icon{width:34px;min-width:32px}
+.top .vInstall{padding:5px 8px;gap:6px;font-size:13px}
+.top .vInstall small{font-size:12px;max-width:103px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.herotext{padding:23px 18px;width:100%}.hero h1{font-size:2.03rem}.hero p{max-width:100%}
+.vQuick{margin-top:13px;height:80px}.hero .actions{margin-top:12px}
+.vTools button{padding:6px 8px;flex-grow:1;font-size:13px;min-height:39px}
+.vSave{padding-inline:8px;font-size:14px}
+.paperTools small{display:none}.paperTools{gap:2px}
+.vApply{gap:5px}.vApply button{font-size:14px;padding-inline:8px}
+.split p{height:auto;max-height:14dvh}.split textarea{height:26dvh;min-height:135px}
+.split{grid-template-columns:minmax(0,1fr);gap:9px}
+dialog[open]{gap:12px;max-height:89dvh}
+.paper .bodycopy{font-size:1.14rem;line-height:1.58}
+.paperEnd button{padding-inline:9px}
+.desk .workTop select{font-size:16px}
+}
+@media(max-width:385px){.top .icon[aria-label="Search drafts"]{display:none}.vTools button{padding:6px 5px}.paperTools{gap:0}.hero .actions button{padding-inline:10px}.paperTools .grow{display:none}}
+@media(display-mode:standalone){.app{padding-bottom:env(safe-area-inset-bottom)}}
+
+.vSuggestion{padding:14px;border-radius:12px;background:var(--tint);display:grid;gap:8px;overflow-wrap:anywhere}.vSuggestion p{color:var(--ink);font-size:14px}.feedback{scroll-margin-top:12px}
