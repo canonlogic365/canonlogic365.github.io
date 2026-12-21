@@ -446,6 +446,19 @@
             if (opt.value === preProduct) selectEl.value = preProduct;
           });
         }
+        /* Ready-made Claude app links pass ?app=<id>: name it in the message */
+        const preApp = params.get("app");
+        const msgEl = contactForm.querySelector('textarea[name="message"]');
+        if (preApp && msgEl && !msgEl.value) {
+          const appNames = {
+            "canon-fitness-pro": "Canon Fitness Pro",
+            "foodspace": "FoodSpace",
+            "verba-studio": "Verba Studio",
+            "canon-logic-os": "Canon Logic OS",
+            "ai-masterclass": "AI Masterclass"
+          };
+          if (appNames[preApp]) msgEl.value = "I'd like the Claude version of " + appNames[preApp] + ".";
+        }
       }
     }
 

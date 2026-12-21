@@ -1,28 +1,27 @@
-# Canon Logic Company Website (Local Draft)
+# Canon Logic Company Website
 
-Zero-build static HTML/CSS/vanilla JS site ready for `canonlogic365.github.io`.
+Zero-build static HTML/CSS/vanilla JS site served at https://canonlogic365.github.io.
 
-## Preview Locally
+## Pages
+
+- `/` Home: hero, what a Canon is, the three ways in (try, learn, build), who it's for, featured apps, latest video
+- `/apps/` every app (free browser versions, Claude apps, playground)
+- `/learn/` videos and the written learning-app guide
+- `/build/` Build with me: personalized app (from $50), ready-made Claude app ($10), free 20-minute call
+- `/about/`, `/contact/`, `/privacy/`
+- Old `/products/...` and `/workflows/` URLs redirect to the new pages
+
+## Preview locally
 
 ```bash
-cd /workspace/cl2/apps/canon-logic-site
 python3 -m http.server 8080
 ```
 
 Then open `http://localhost:8080/`.
 
-## Config Placeholders to Fill Before Publishing
+## Data files
 
-Edit `data/site.json`:
-- `contactEmail`: public contact email
-- `formspreeId`: Formspree form ID (leave placeholder to use `mailto:` fallback)
-- `calendlyUrl`: Calendly inline booking URL (stays hidden while placeholder/empty)
-- `youtubeChannelUrl`: verify `https://www.youtube.com/@CanonLogic-w3w` or update
-- `logoUrl`: optional path or URL to logo image
-
-Edit `data/products.json`:
-- `checkoutUrl`: optional Stripe Payment Link, Gumroad, or Lemon Squeezy URL per product. Hidden while empty; zero paid files live in this repo.
-- `priceLabel`: optional display price shown only when `checkoutUrl` is set.
-
-Edit `data/videos.json`:
-- Add YouTube video IDs and set `"published": true` as new workflow demos go live.
+- `data/site.json`: contact email, Formspree ID, Calendly URL, YouTube channel
+- `data/apps.json`: the app list the Apps page was built from
+- `data/products.json`: the Build with me offers. Add a `checkoutUrl` to show a pay button on a card that has a matching `data-checkout-slot`
+- `data/videos.json`: YouTube videos
