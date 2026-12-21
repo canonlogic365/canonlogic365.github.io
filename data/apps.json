@@ -16,6 +16,33 @@
       "Grade 3 TEKS",
       "Printable Sheets",
       "No Login"
+    ],
+    "audiences": [
+      "parents",
+      "homeschool"
+    ]
+  },
+  {
+    "id": "grade4-learning-hub",
+    "name": "Grade 4 Learning Hub",
+    "category": "Learning",
+    "status": "Live",
+    "pwa": false,
+    "tagline": "Hands-on Grade 4 ELAR, Math, Science, and Texas Social Studies in one hub.",
+    "honestNote": "Aligned to TEKS. Not affiliated with TEA. Progress stays in your browser.",
+    "liveUrl": "https://canonlogic365.github.io/apps/grade4-learning-hub/",
+    "secondaryUrl": "https://canonlogic365.github.io/apps/grade4-social-studies/",
+    "secondaryLabel": "Texas History Lab",
+    "accent": "gold",
+    "device": "tablet",
+    "screenMetrics": [
+      "Grade 4 TEKS",
+      "4 Subjects",
+      "No Login"
+    ],
+    "audiences": [
+      "parents",
+      "homeschool"
     ]
   },
   {
@@ -33,23 +60,10 @@
       "Grades 3-5",
       "Offline Chat",
       "Parent Deck"
-    ]
-  },
-  {
-    "id": "canon-fitness-pro",
-    "name": "Canon Fitness Pro",
-    "category": "Life",
-    "status": "Live",
-    "pwa": true,
-    "tagline": "Adaptive training with readiness and pain checks, swaps, deloads, habits, and nutrition.",
-    "honestNote": "General fitness tracking, not medical advice. Runs offline on your phone.",
-    "liveUrl": "https://canonlogic365.github.io/Canon-fitness/",
-    "accent": "gold",
-    "device": "phone",
-    "screenMetrics": [
-      "Readiness Check",
-      "Smart Swaps",
-      "Offline PWA"
+    ],
+    "audiences": [
+      "parents",
+      "homeschool"
     ]
   },
   {
@@ -67,6 +81,33 @@
       "11 Games",
       "Daily 3-Game Set",
       "Offline PWA"
+    ],
+    "audiences": [
+      "parents",
+      "homeschool",
+      "everyone"
+    ],
+    "preview": true
+  },
+  {
+    "id": "canon-fitness-pro",
+    "name": "Canon Fitness Pro",
+    "category": "Life",
+    "status": "Live",
+    "pwa": true,
+    "tagline": "Adaptive training with readiness and pain checks, swaps, deloads, habits, and nutrition.",
+    "honestNote": "General fitness tracking, not medical advice. Runs offline on your phone.",
+    "liveUrl": "https://canonlogic365.github.io/Canon-fitness/",
+    "accent": "gold",
+    "device": "phone",
+    "screenMetrics": [
+      "Readiness Check",
+      "Smart Swaps",
+      "Offline PWA"
+    ],
+    "claudeVersion": true,
+    "audiences": [
+      "everyone"
     ]
   },
   {
@@ -84,48 +125,124 @@
       "Recipe Vault",
       "Cook Mode Timers",
       "Offline PWA"
-    ]
+    ],
+    "claudeVersion": true,
+    "audiences": [
+      "everyone",
+      "parents"
+    ],
+    "preview": true
   },
   {
-    "id": "tax-guide-preview",
+    "id": "canon-tax-guide",
     "name": "Canon Tax Guide",
     "category": "Tools",
-    "status": "Preview (in review)",
+    "status": "Live (free tester)",
     "pwa": false,
-    "tagline": "On-device Form 1040 walkthrough explaining where every line comes from.",
-    "honestNote": "Educational only, not tax advice. 2026 numbers use IRS draft instructions.",
-    "liveUrl": "",
-    "detailPath": "../products/tax-guide/",
+    "tagline": "A Form 1040 walkthrough that shows where every line comes from, right on your device.",
+    "honestNote": "Educational only, not tax advice. Does not e-file. Always check final IRS figures.",
+    "liveUrl": "https://canonlogic365.github.io/canon-tax-guide/",
     "accent": "gold",
     "device": "laptop",
     "screenMetrics": [
       "On-Device Only",
       "Line Sources",
-      "In Review"
+      "Form 1040"
+    ],
+    "audiences": [
+      "everyone"
     ]
   },
   {
-    "id": "verba-detect-preview",
-    "name": "Verba Detect",
+    "id": "verba-studio",
+    "name": "Verba Studio",
     "category": "Tools",
-    "status": "Preview (in review)",
-    "pwa": false,
-    "tagline": "Highlights machine-sounding phrasing and cleans drafts into plain human voice.",
-    "honestNote": "Pattern guess, never proof of authorship. Scores capped 5 to 95.",
-    "liveUrl": "",
-    "detailPath": "../products/verba-detect/",
+    "status": "Live",
+    "pwa": true,
+    "tagline": "Scan and clean up drafts so they sound like you, not like a machine. Installable and works offline.",
+    "honestNote": "Pattern guess, never proof of authorship. Your drafts stay on your device.",
+    "liveUrl": "https://canonlogic365.github.io/verba-studio/",
     "accent": "teal",
     "device": "laptop",
     "screenMetrics": [
       "No Account",
-      "Quick Clean",
-      "In Review"
+      "Scan + Clean",
+      "Offline"
+    ],
+    "claudeVersion": true,
+    "audiences": [
+      "everyone"
+    ]
+  },
+  {
+    "id": "canon-mil-decoder",
+    "name": "Canon MIL-DECODER",
+    "category": "Tools",
+    "status": "Live",
+    "pwa": true,
+    "tagline": "Army SGT to SSG advancement and NCO daily-ops companion: memo builder, promotion points, board prep, NCOER bullets, training tracker.",
+    "honestNote": "Offline and private to your browser. Never enter classified info, CUI, or other Soldiers' names. Not affiliated with the DoD or U.S. Army.",
+    "liveUrl": "https://canonlogic365.github.io/apps/canon-mil-decoder/",
+    "accent": "gold",
+    "device": "phone",
+    "screenMetrics": [
+      "Promotion Points",
+      "AR 25-50 Memos",
+      "Offline PWA"
+    ],
+    "audiences": [
+      "everyone"
+    ]
+  },
+  {
+    "id": "canon-logic-os",
+    "name": "Canon Logic OS",
+    "category": "Claude",
+    "status": "Claude app",
+    "pwa": false,
+    "tagline": "A personal home screen inside Claude for your day, bills, calendar, and apps.",
+    "honestNote": "Needs your own Claude account. Set up for you, not one-click.",
+    "liveUrl": "",
+    "accent": "gold",
+    "device": "laptop",
+    "screenMetrics": [
+      "My Day",
+      "Quick Capture",
+      "Your Apps"
+    ],
+    "claudeOnly": true,
+    "image": "canon-os-card.webp",
+    "audiences": [
+      "everyone"
+    ]
+  },
+  {
+    "id": "ai-masterclass",
+    "name": "AI Masterclass",
+    "category": "Claude",
+    "status": "Claude app",
+    "pwa": false,
+    "tagline": "Source-first, one-section-at-a-time classroom that teaches from your own course files.",
+    "honestNote": "Needs your own Claude account. Helps you understand, does not replace a teacher or school.",
+    "liveUrl": "",
+    "accent": "teal",
+    "device": "laptop",
+    "screenMetrics": [
+      "Your Sources",
+      "Step by Step",
+      "Check-ins"
+    ],
+    "claudeOnly": true,
+    "image": "masterclass-card.webp",
+    "audiences": [
+      "everyone",
+      "homeschool"
     ]
   },
   {
     "id": "arrow-escape",
     "name": "Arrow Escape & Puzzle Pack",
-    "category": "Arcade",
+    "category": "Playground",
     "status": "Live",
     "pwa": false,
     "tagline": "Six quick browser puzzles including Arrow Escape, Slide & Merge, Block Drop, and Color Sort.",
@@ -139,12 +256,13 @@
       "6 Puzzles",
       "Instant Play",
       "Touch Ready"
-    ]
+    ],
+    "preview": true
   },
   {
     "id": "planetfall",
     "name": "Planetfall",
-    "category": "Arcade",
+    "category": "Playground",
     "status": "Live",
     "pwa": true,
     "tagline": "Browser 3D sci-fi shooter with missions, 5-chapter story, 13 maps, and touch controls.",

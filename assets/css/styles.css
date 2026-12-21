@@ -1464,3 +1464,14 @@ p {
   font-size: 0.9rem;
   color: var(--text-subtle);
 }
+
+/* Door tiles used as links (home page ladder and paths) */
+a.door-tile {
+  display: block;
+  text-decoration: none;
+}
+
+a.door-tile:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
