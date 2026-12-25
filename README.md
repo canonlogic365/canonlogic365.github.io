@@ -9,6 +9,7 @@ Zero-build static HTML/CSS/vanilla JS site served at https://canonlogic365.githu
 - `/learn/` videos and the written learning-app guide
 - `/build/` Build with me: personalized app (from $50), ready-made Claude app ($10), free 20-minute call
 - `/about/`, `/contact/`, `/privacy/`
+- `/money-walkthrough/` practice tour of a money dashboard, made-up numbers only. Unlisted (noindex, not in the menu or sitemap); share it by link
 - Old `/products/...` and `/workflows/` URLs redirect to the new pages
 
 ## Preview locally
