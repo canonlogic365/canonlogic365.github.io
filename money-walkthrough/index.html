@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Money dashboard walkthrough</title>
+<meta name="description" content="A 12-step practice tour of a simple money dashboard: accounts, debts, budget, goals and one next move. Made-up numbers only.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Money dashboard walkthrough">
+<meta property="og:description" content="A 12-step practice tour with made-up numbers. Nothing to sign up for.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#17202b,#eef1f4);--mute:light-dark(#5b6675,#a5afbc);--line:light-dark(#d0d5dd,#39424e);--head:light-dark(#f1f3f5,#1f252d);--type:light-dark(#fff3c4,#4b4119);--sum:light-dark(#e8eef5,#26313e);--coach:light-dark(#0f5450,#0b3f3c);--pop:#ffe27a;--bad:light-dark(#b42318,#ff9c8f);--good:light-dark(#1e7b4a,#7fd8a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Arial,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;line-height:1.15;font-weight:800;margin:0;flex:1 1 200px}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+header button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+#sheet{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#grid{overflow:auto;background:var(--bg);overscroll-behavior:contain}
+table{border-collapse:separate;border-spacing:0;font:14px/1.35 Arial,sans-serif;table-layout:fixed}
+th{background:var(--head);color:var(--mute);font-weight:400;font-size:13px;height:24px;border:solid var(--line);border-width:0 1px 1px 0;position:sticky;z-index:2}
+thead th{top:0;z-index:3}tbody th{left:0;width:36px}thead th:first-child{left:0;z-index:4;width:36px}
+td{height:32px;padding:4px 8px;border:solid var(--line);border-width:0 1px 1px 0;overflow-wrap:break-word;transition:opacity .25s}
+td.txt{border-color:transparent;color:var(--mute)}td.ttl{border-color:transparent;font-size:22px;font-weight:700}td.sec{border-color:transparent;font-size:16px;font-weight:700;color:light-dark(#1f6f6a,#7fd0c9);padding-top:12px}
+td.h{font-weight:700;color:#fff;background:var(--c,#1f3a5f);text-align:center}
+td.n{text-align:right;font-variant-numeric:tabular-nums}td.c{text-align:center}td.b{font-weight:700;background:var(--sum)}td.big{font-size:18px;text-align:center}
+td.in{background:var(--type);padding:0}
+td.in input,td.in select{width:100%;min-height:32px;border:0;background:transparent;padding:4px 8px;font:14px Arial,sans-serif;display:block;border-radius:0}
+td.in select option{background:var(--bg)}
+td.in.n input{text-align:right}
+td.bad{color:var(--bad);font-weight:700}td.good{color:var(--good);font-weight:700}
+.tour td{opacity:.3}.tour td.on{opacity:1;box-shadow:0 0 0 2px #0f8a82;position:relative;z-index:1}
+#tabs{display:flex;overflow-x:auto;border-top:1px solid var(--line);background:var(--head)}
+#tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-right:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+#tabs [aria-current=true]{background:var(--bg);font-weight:800;box-shadow:inset 0 3px 0 var(--k)}
+#coach{background:var(--coach);color:#fff;display:flex;flex-direction:column;min-height:0}
+#body{overflow:auto;padding:20px 22px;flex:1}
+#top{display:flex;align-items:center;gap:10px;font-size:14px}
+#top select{flex:1;min-height:44px;background:#ffffff1f;border:1px solid #ffffff55;border-radius:8px;padding:0 10px;color:#fff;font-size:16px}
+#top option{color:#17202b;background:#fff}
+#bar{height:6px;background:#ffffff33;border-radius:3px;margin:12px 0 18px;overflow:hidden}#bar i{display:block;height:100%;background:var(--pop)}
+h2{font-size:27px;line-height:1.1;font-weight:800;margin:0 0 10px;text-wrap:balance}
+#body p{margin:0 0 12px}
+.say{border-top:1px solid #ffffff44;padding-top:10px}.say b{color:var(--pop)}
+#watch{background:#00000033;border-radius:8px;padding:10px 14px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 18px}
+#watch div{flex:1 1 110px;font-size:14px}#watch strong{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+#pick{display:grid;gap:6px;margin:0 0 12px}#pick button{text-align:left;min-height:44px;border-radius:8px;border:1px solid #ffffff66;background:none;color:#fff;padding:6px 12px;cursor:pointer}
+#pick [aria-pressed=true]{background:var(--pop);color:#17202b;font-weight:600}
+#body a{color:#fff;font-weight:600;display:inline-block;padding:8px 0}
+#nav{display:flex;gap:10px;padding:12px 22px;border-top:1px solid #ffffff33}
+#nav button{min-height:48px;border-radius:8px;border:1px solid #ffffff77;background:none;color:#fff;padding:0 18px;cursor:pointer;font-weight:600}
+#nav #next{flex:1;background:var(--pop);border-color:var(--pop);color:#17202b;font-weight:800}
+#nav button:disabled{opacity:.4;cursor:default}
+details{font-size:14px;margin-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+details input{width:100%;min-height:44px;border-radius:8px;border:1px solid #ffffff77;background:#ffffff1f;color:#fff;padding:0 10px;font-size:16px}
+details button{min-height:44px;margin:8px 8px 0 0;border-radius:8px;border:1px solid #ffffff77;background:none;color:#fff;padding:0 14px;cursor:pointer}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto)}#coach{max-height:min(56vh,430px)}#body{padding:12px 16px}h2{font-size:22px;margin-bottom:6px}#bar{margin:8px 0 10px}#nav{padding:8px 16px}h1{font-size:17px;flex-basis:180px}header{padding:6px 12px}body:not(.look) #reset{display:none}#body p{margin-bottom:8px}#watch{padding:6px 12px;margin-bottom:8px}#watch strong{font-size:19px}td.in input,td.in select{font-size:16px}}
+@media(max-width:860px){body.look #body{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><h1>Money dashboard walkthrough<small>Practice copy, made-up numbers. What you type stays in this browser.</small></h1>
+<button id="mode" type="button">Look around</button><button id="reset" type="button">Reset practice</button></header>
+<main><section id="sheet" aria-label="Practice sheet"><div id="grid" tabindex="0" aria-label="Practice sheet cells"></div><nav id="tabs" aria-label="Sheet tabs"></nav></section>
+<aside id="coach" aria-label="Walkthrough steps"><div id="body"><div id="top"><select id="jump" aria-label="Go to a step"></select></div><div id="bar"><i></i></div>
+<div aria-live="polite"><h2 id="t"></h2><p id="p"></p></div><div id="pick"></div><div id="watch"></div><p class="say" id="say"></p><a id="real" target="_blank" rel="noopener">Open this spot in the real sheet</a>
+<details><summary id="sum"></summary><label for="link">Paste your Google Sheet link and each step will open the matching spot in it. The link stays in this browser. This page can’t read or change your sheet.</label><input id="link" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."><button id="save" type="button">Use this link</button><button id="orig" type="button">Remove link</button><p id="msg" role="status"></p></details></div>
+<div id="nav"><button id="back" type="button">Back</button><button id="next" type="button">Next</button></div></aside></main>
+<script>{
+const $=i=>document.getElementById(i);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}, now=new Date(), today=iso(now);
+const ahead=m=>iso(new Date(now.getFullYear(),now.getMonth()+m,1));
+const WHO=['Personal','Business'],TYPES=['Checking','Savings','High-yield savings','401(k)','Roth IRA','Traditional IRA','HSA','Brokerage','Property or vehicle','Other'];
+const CATS=['Rent or mortgage','Utilities','Phone and internet','Groceries','Eating out','Gas and getting around','Insurance','Medical','Kids and family','Clothes and personal care','Subscriptions','Fun and travel','Giving','Other'];
+const fresh=()=>({
+ ac:[['Personal checking','Personal','Checking',2400,null,today,null],['Business checking','Business','Checking',3100,null,today,null],['High-yield savings 1','Personal','High-yield savings',4200,.042,today,null],['High-yield savings 2','Personal','High-yield savings',1500,.04,today,null],['401(k)','Personal','401(k)',18600,null,today,1900],['HSA','Personal','HSA',2100,.01,today,500],['Roth IRA','Personal','Roth IRA',null,null,'',null]],
+ de:[['Store card','Personal','Credit card',800,1000,.269,35,15],['Travel card','Personal','Credit card',2600,6000,.219,80,3],['Car loan','Personal','Car loan',7400,null,.069,265,20]],extra:100,
+ inc:[3800,500,null],inA:[3800,350,null],out:[1250,160,140,450,200,180,150,40,150,60,45,120,50,60],outA:[1250,148,140,392,231,120,150,null,95,null,45,60,50,20],
+ go:[['Starter emergency fund',3500,1500,ahead(10),200],['Open a Roth IRA and start adding to it',1200,0,ahead(14),60]],
+ bz:[[`${now.getFullYear()}-01-05`,'Money in','Sales','January customers',2400],[`${now.getFullYear()}-01-09`,'Money out','Supplies','Restock',650],[`${now.getFullYear()}-01-15`,'Paid myself','Other','Owner pay',500]],tax:.2,
+ ck:Array(10).fill('Not started'),
+ al:[['Finish the Sit-Down Checklist','Both','Doing',''],['Ask work about the 401(k) match','Account owner','To do',''],['Next check-in','Both','To do','']],move:-1});
+let S=store.get('mdw-data')||fresh(), step=Math.max(0,Math.min(11,store.get('mdw-step')|0)), look=false, tab='Dashboard', live=[];
+const n=v=>typeof v==='number'&&isFinite(v)?v:0, sum=a=>a.reduce((x,y)=>x+n(y),0);
+const usd=(v,d=0)=>v===''||v==null?'':(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}), pct=(v,d=1)=>v===''||v==null?'':(v*100).toFixed(d)+'%';
+const own=()=>sum(S.ac.map(a=>a[3])), owe=()=>sum(S.de.map(d=>d[3])), cash=()=>sum(S.ac.filter(a=>TYPES.indexOf(a[2])<3&&a[2]).map(a=>a[3]));
+const ok=d=>n(d[3])>0&&d[5]!=null;
+const debt=i=>{const d=S.de[i],r={int:'',pay:'',ord:'',mo:'',use:''};if(!(n(d[3])>0))return r;
+ if(ok(d)){r.int=d[3]*d[5]/12;r.ord=1+S.de.filter((x,j)=>ok(x)&&(x[5]>d[5]||(x[5]===d[5]&&j<i))).length}
+ r.pay=Math.min(n(d[6])+(r.ord===1?n(S.extra):0),d[3]+n(r.int));if(n(d[4])>0)r.use=d[3]/d[4];
+ if(d[5]==null)r.mo='Add the rate';else if(d[6]==null)r.mo='Add the minimum';else if(r.pay<=r.int)r.mo='Payment too low';
+ else{const q=d[5]/12;r.mo=Math.ceil((q?-Math.log(1-d[3]*q/r.pay)/Math.log(1+q):d[3]/r.pay)-1e-9)}return r};
+const goal=i=>{const g=S.go[i],r={left:'',mo:'',need:'',st:''};if(g[1]!=null)r.left=Math.max(0,g[1]-n(g[2]));
+ if(g[3]){const d=day(g[3]);r.mo=Math.max(0,(d.getFullYear()-now.getFullYear())*12+d.getMonth()-now.getMonth())}
+ if(r.left!==''&&r.mo!=='')r.need=r.left/Math.max(1,r.mo);
+ r.st=!g[0]?'':g[1]==null?'Add a target':r.left===0?'Done':!g[3]?'Add a date':g[3]<today?'Date has passed':Math.round(n(g[4])*100)>=Math.round(r.need*100)?'On track':'Behind';return r};
+const dpay=()=>sum(S.de.map((d,i)=>d[1]==='Personal'?debt(i).pay:0)), gpay=()=>sum(S.go.map(g=>g[4])), inP=()=>sum(S.inc), outP=()=>sum(S.out)+dpay()+gpay(), left=()=>inP()-outP();
+const bz=k=>sum(S.bz.filter(b=>b[1]===k&&b[0].slice(0,4)===String(now.getFullYear())).map(b=>b[4])), prof=()=>bz('Money in')-bz('Money out'), save=()=>Math.max(0,Math.max(0,prof())*n(S.tax)-bz('Paid taxes'));
+const byOrd=k=>S.de.findIndex((d,i)=>debt(i).ord===k);
+// cell makers
+const T=(t,k,span)=>({t,k,span}), H=(t,c)=>({t,k:'h',c}), I=(o,key,f='text',opt)=>({o,key,f,opt}), F=(fn,f,k='')=>({fn,f,k});
+const hd=(a,c)=>a.map(t=>H(t,c)), say=(title,a)=>[[1,[T(title,'ttl',9)]],...a.map((t,i)=>[2+i,[T(t,'txt',9)]])];
+const st=v=>/^(Behind|Date has passed|Payment too low)$/.test(v)?'bad':/^(On track|Done|Got it)$/.test(v)?'good':'';
+const TABS={
+'Dashboard':{gid:1508471807,k:'#1f3a5f',w:[200,150,120,120,170],rows:()=>[...say('Money Dashboard',['This page fills itself in. Type only in the yellow cells on the other tabs.','Balances only. Never type passwords, logins or full account numbers.']),
+ [6,[T('Big picture','sec',5)]],[7,hd(['What I own','What I owe','Net worth','Cash and savings','Planned left over per month'])],[8,[F(own,usd,'b big'),F(owe,usd,'b big'),F(()=>own()-owe(),usd,'b big'),F(cash,usd,'b big'),F(left,usd,'b big')]],
+ [10,[T('Where my money is','sec',5)]],[11,hd(['Type','Personal','Business','Total','Share of total'])],
+ ...TYPES.map((t,i)=>{const g=w=>sum(S.ac.filter(a=>a[2]===t&&a[1]===w).map(a=>a[3]));return[12+i,[T(t),F(()=>g(WHO[0]),usd,'n'),F(()=>g(WHO[1]),usd,'n'),F(()=>g(WHO[0])+g(WHO[1]),usd,'n'),F(()=>own()?(g(WHO[0])+g(WHO[1]))/own():0,v=>pct(v,0),'n')]]}),
+ [24,[T('Debts to pay down, in this order','sec',5)]],[25,hd(['Card or loan','Order','Balance','Interest rate','Months to pay off'],'#b4533c')],
+ ...[1,2,3].map(k=>{const g=fn=>()=>{const i=byOrd(k);return i<0?'':fn(i)};return[25+k,[F(g(i=>S.de[i][0])),T(k,'c'),F(g(i=>S.de[i][3]),usd,'n'),F(g(i=>S.de[i][5]),pct,'n'),F(g(i=>debt(i).mo),null,'c st')]]}),
+ [35,[T('Goals','sec',5)]],[36,hd(['Goal','Progress','Saved so far','Target','Status'],'#6b5ca5')],
+ ...S.go.map((g,i)=>[37+i,[F(()=>S.go[i][0]),F(()=>n(S.go[i][1])>0?n(S.go[i][2])/S.go[i][1]:'',v=>v===''?'':'█'.repeat(Math.round(Math.min(1,v)*8)).padEnd(8,'░')+' '+pct(v,0)),F(()=>S.go[i][2],usd,'n'),F(()=>S.go[i][1],usd,'n'),F(()=>goal(i).st,null,'c st')]]),
+ [46,[T('Budget this month','sec',5)]],[47,hd(['Take-home plan','Planned to go out','Gone out so far','Plan still unspent','Left over so far'],'#8a5c10')],[48,[F(inP,usd,'b big'),F(outP,usd,'b big'),F(()=>sum(S.outA),usd,'b big'),F(()=>outP()-sum(S.outA),usd,'b big'),F(()=>sum(S.inA)-sum(S.outA),usd,'b big')]],
+ [54,[T('Still to fill in or fix','sec',5)]],[57,[T('Debts missing an owner, rate or minimum','',4),F(()=>S.de.filter(d=>d[3]!=null&&(!d[1]||d[5]==null||d[6]==null)).length||'None',null,'c')]],[59,[T('Goals missing an amount or a date','',4),F(()=>S.go.filter((g,i)=>/^Add/.test(goal(i).st)).length||'None',null,'c')]],[60,[T('Actions past their date','',4),F(()=>S.al.filter(a=>a[3]&&a[3]<today&&a[2]!=='Done').length||'None',null,'c')]],[61,[T('Checklist items not started','',4),F(()=>S.ck.filter(c=>c==='Not started').length||'None',null,'c')]]]},
+'Sit-Down Checklist':{gid:900001,k:'#2a7f7a',w:[150,380,140],rows:()=>[...say('Sit-Down Checklist',['Gather these before or during the first sit-down.','Leave out passwords, logins and full account numbers.']),[4,[T('Done so far','b'),F(()=>S.ck.filter(c=>c!=='Not started').length+' of 10',null,'b')]],[6,hd(['What','What to gather','Status'])],
+ ...[['Goals','Top goals for the next 1 to 3 years, each with an amount and a date'],['Take-home pay','A recent pay stub'],['Accounts','Balances for checking, savings, 401(k) and HSA'],['Money from work','The 401(k) match, and what the job adds to the HSA each year'],['Cards and loans','Balance, credit limit, interest rate, minimum and due day for each one'],['Monthly bills','Housing, utilities, phone, insurance and subscriptions'],['Business',"The business account balance, and last month's money in and out"],['Taxes',"Last year's return, and what is set aside for business taxes"],['One next move','The first thing to work on. Write it on the Action List.'],['Next check-in','A date. Write it on the Action List.']].map((r,i)=>[7+i,[T(r[0],'b'),T(r[1]),I(S.ck,i,'pick',['Not started','Got it',"Doesn't apply"])]])]},
+'Accounts':{gid:1499548172,k:'#2a7f7a',w:[180,110,150,130,120,90,150,110],rows:()=>[...say('Accounts',['List every account that holds money. Credit cards and loans go on the Debts tab.']),[6,hd(['Account nickname','Personal or business','Type','Where it is','Balance','Rate it earns','Date I checked','My job adds per year'])],
+ ...S.ac.map((a,i)=>[7+i,[I(a,0),I(a,1,'pick',WHO),I(a,2,'pick',TYPES),T('(bank name)','fake'),I(a,3,'usd'),I(a,4,'pct'),I(a,5,'date'),I(a,6,'usd')]])]},
+'Debts':{gid:26423071,k:'#b4533c',w:[150,110,120,110,110,90,110,80,100,100,90,130,90],rows:()=>[...say('Debts',['List every card and loan. The highest interest rate goes first, which costs the least overall.']),[4,[T('Extra I can pay toward debt each month, on top of minimums','txt',6),I(S,'extra','usd')]],[6,hd(['Card or loan','Personal or business','Type','Balance owed','Credit limit (cards)','Interest rate','Minimum payment','Due day','Interest per month','Planned payment','Pay-down order','Months to pay off','Share of limit used'])],
+ ...S.de.map((d,i)=>[7+i,[I(d,0),I(d,1,'pick',WHO),I(d,2,'pick',['Credit card','Car loan','Student loan','Personal loan','Mortgage','Taxes owed','Other']),I(d,3,'usd'),I(d,4,'usd'),I(d,5,'pct'),I(d,6,'usd'),I(d,7,'num'),F(()=>debt(i).int,v=>usd(v,2),'n'),F(()=>debt(i).pay,usd,'n'),F(()=>debt(i).ord,null,'c'),F(()=>debt(i).mo,null,'c st'),F(()=>debt(i).use,v=>pct(v,0),'c')]])]},
+'Budget':{gid:1396162554,k:'#d79b2e',w:[240,120,120,130],rows:()=>[...say('Monthly Budget',['Plan is what you expect each month. Actual is what happened.']),[4,[T('Money coming in','sec',4)]],[5,hd(['Source','Plan','Actual','Actual minus plan'])],
+ ...['Paycheck (take-home)','Pay from my business','Other income'].map((t,i)=>[6+i,[T(t,'fake'),I(S.inc,i,'usd'),I(S.inA,i,'usd'),F(()=>S.inA[i]==null?'':S.inA[i]-n(S.inc[i]),usd,'n')]]),[10,[T('Total coming in','b'),F(inP,usd,'n b'),F(()=>sum(S.inA),usd,'n b')]],
+ [12,[T('Money going out','sec',4)]],[13,hd(['Category','Plan','Actual','Plan minus actual'])],...CATS.map((t,i)=>[14+i,[T(t,'fake'),I(S.out,i,'usd'),I(S.outA,i,'usd'),F(()=>S.outA[i]==null?'':n(S.out[i])-S.outA[i],usd,'n')]]),
+ [31,[T('Debt payments (from the Debts tab)'),F(dpay,usd,'n')]],[32,[T('Saving for goals (from the Goals tab)'),F(gpay,usd,'n')]],[33,[T('Total going out','b'),F(outP,usd,'n b'),F(()=>sum(S.outA),usd,'n b')]],[35,[T('Left over','b'),F(left,usd,'n b'),F(()=>sum(S.inA)-sum(S.outA),usd,'n b')]]]},
+'Goals':{gid:796349666,k:'#6b5ca5',w:[230,110,110,150,100,80,110,120,130],rows:()=>[...say('Goals',['What do you want done in the next 1 to 3 years? Put the most important goal first.']),[5,hd(['Goal','Target amount','Saved so far','Target date','Left to go','Months left','Needed per month','Putting in per month','Status'])],
+ ...S.go.map((g,i)=>[6+i,[I(g,0),I(g,1,'usd'),I(g,2,'usd'),I(g,3,'date'),F(()=>goal(i).left,usd,'n'),F(()=>goal(i).mo,null,'c'),F(()=>goal(i).need,usd,'n'),I(g,4,'usd'),F(()=>goal(i).st,null,'c st')]])]},
+'Business':{gid:680834378,k:'#3c7d4f',w:[150,130,120,180,110,24,240,110],rows:()=>{const right={7:['Money in',()=>bz('Money in')],8:['Money out',()=>bz('Money out')],9:['Profit (in minus out)',prof]};return[...say('Business: money in, money out',['Add one line each time money moves.']),[3,[T('','txt',6),T('Percent to save for taxes (ask a tax preparer)','txt'),I(S,'tax','pct')]],[6,[...hd(['Date','What happened','Category','Description','Amount']),T('','txt'),H('This year','#3c7d4f'),H('Total','#3c7d4f')]],
+ ...S.bz.map((b,i)=>[7+i,[I(b,0,'date'),I(b,1,'pick',['Money in','Money out','Paid myself','Paid taxes']),I(b,2),I(b,3),I(b,4,'usd'),T('','txt'),T(right[7+i][0]),F(right[7+i][1],usd,'n')]]),[10,[T('','txt',6),T('Still to save for taxes','b'),F(save,usd,'n b')]]]},map:{G:'G',H:'K'}},
+'Monthly Review':{gid:1387744415,k:'#8a4f7d',w:[120,110,110,110,130,120,220],rows:()=>[...say('Monthly Review',['Update balances first. Then type the "Right now" numbers into the next empty row.']),[5,hd(['Month','What I own','What I owe','Net worth','Change from last time','Cash and savings','One next step'])],[6,[T('Right now','b'),F(own,usd,'n b'),F(owe,usd,'n b'),F(()=>own()-owe(),usd,'n b'),T('','b'),F(cash,usd,'n b'),T('','b')]],[7,[T('(month)','fake'),T('','fake'),T('','fake'),T(''),T(''),T('','fake'),F(()=>S.move<0?'':MOVES[S.move][1],null,'fake')]]],map:{G:'I'}},
+'Action List':{gid:900002,k:'#b4533c',w:[260,130,110,150],rows:()=>[...say('Action List',['One line for each thing to do.']),[5,hd(['What to do','Who','Status','Do by'],'#b4533c')],...S.al.map((a,i)=>[6+i,[I(a,0),I(a,1,'pick',['Account owner','Helper','Both']),I(a,2,'pick',['To do','Doing','Done']),I(a,3,'date')]])]}};
+const MOVES=[['See it all: every account and debt is filled in','Finish filling in accounts and debts'],['Small cushion: about one month of bills saved','Build one month of bills in savings'],['Free money: getting the full 401(k) match, if there is one','Put in enough to get the full 401(k) match'],['Costly debt: high-interest cards are paid off','Pay extra on the highest-rate card'],['Bigger cushion: 3 to 6 months saved, taxes set aside','Build savings to 3 months of bills'],['Long-term money: Roth IRA, HSA, more 401(k)','Look into opening a Roth IRA']];
+const W={own:['What I own',()=>usd(own())],net:['Net worth',()=>usd(own()-owe())],owe:['What I owe',()=>usd(owe())],left:['Left over per month',()=>usd(left())],first:['Pay first',()=>{const i=byOrd(1);return i<0?'Add a rate':S.de[i][0]}],mo:['Months to pay it off',()=>{const i=byOrd(1);return i<0?'':debt(i).mo}],need:['Needed per month',()=>usd(goal(0).need)],stat:['First goal',()=>goal(0).st],job:['Added by the job per year',()=>usd(sum(S.ac.map(a=>a[6])))],tax:['Still to save for taxes',()=>usd(save())],prof:['Profit this year',()=>usd(prof())],date:['Next check-in',()=>S.al[2][3]?day(S.al[2][3]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Pick a date']};
+const STEPS=[
+ ['Dashboard',['A7:E8'],'See everything on one page','This is what you get at the end: what you own, what you owe, and what is left each month. It fills itself in from the other tabs.',['own','net'],'','A7:E8'],
+ ['Accounts',['E7:E9'],'Yellow means type here','White cells do the math. If you click one, Google warns you first. Try it: change a yellow balance and watch the total move.',['own'],'Balances only. Passwords, logins and full account numbers stay out.','E7'],
+ ['Goals',['A6:D7','G6:I7'],'Start with what you want','Write each goal with an amount and a date. The sheet works out how much a month it takes. Try a new target amount.',['need','stat'],'What do you want done in the next 1 to 3 years?','A6:D6'],
+ ['Accounts',['A7:E13'],'Add your accounts','One line per account: a nickname, personal or business, the type, and today’s balance. Leave the Roth IRA empty until it is open.',['own'],'Where is your money right now?','A7:G7'],
+ ['Accounts',['A11:A12','H11:H12'],'Count what the job adds','Put the yearly 401(k) match and the HSA money from work here. A match is part of your pay, so make sure you get all of it.',['job'],'Does your job match your 401(k)? Up to how much?','H11:H12'],
+ ['Debts',['A7:H9'],'List cards and loans','You need the balance, credit limit, interest rate, minimum and due day. All five are on the statement. Type rates with a percent sign, like 22.9%.',['owe'],'Which cards carry a balance from month to month?','A7:H7'],
+ ['Debts',['A4:G4','J7:L9'],'See which one to pay first','The highest rate goes first. Try it: change the extra payment and watch the months drop.',['first','mo'],'How much extra could you pay each month without missing it?','G4'],
+ ['Budget',['A6:B8','A14:B20','A35:B35'],'Plan a normal month','Fill in the Plan column with take-home pay and regular bills. Debt payments and goal savings carry over on their own.',['left'],'Which bills come out every month no matter what?','B6:B8'],
+ ['Business',['A7:E9','G3:H3','G10:H10'],'Keep the business separate','Add a line when money comes in or goes out, and set a percent to save for taxes. Skip this if there is no business.',['prof','tax'],'Is business money kept in its own account?','A7:E7'],
+ ['Dashboard',['A7:E8','A25:E28','A57:E61'],'Look at the whole picture','Go back to the Dashboard together. The list at the bottom shows what is still missing.',['net','left'],'What surprised you?','A7:E8'],
+ ['Action List',['A7:D7'],'Pick one next move','Read down this list and tap the first one that is not done yet. It goes on the Action List.',[],'','A6:D6'],
+ ['Action List',['A8:D8'],'Set the next check-in','Pick a date about a month from now. At each check-in, update the balances and add one row to Monthly Review.',['date'],'When should we do this again?','D8']];
+const cn=i=>String.fromCharCode(65+i), num=s=>{const v=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isFinite(v)?v:null};
+const show=(v,f)=>v==null?'':f==='usd'?usd(v,v%1?2:0):f==='pct'?+(v*100).toFixed(3)+'%':v;
+const inR=(c,r,l)=>l.some(x=>{const[a,b=a]=x.split(':'),p=s=>[s.charCodeAt(0)-65,+s.slice(1)],[c0,r0]=p(a),[c1,r1]=p(b);return c>=c0&&c<=c1&&r>=r0&&r<=r1});
+function refresh(){for(const u of live)u();store.set('mdw-data',S);watch()}
+function draw(){live=[];const d=TABS[tab],on=look||STEPS[step][0]!==tab?null:STEPS[step][1],tb=document.createElement('table');
+ tb.style.width=36+d.w.reduce((a,b)=>a+b)+'px';if(on)tb.className='tour';
+ const hr=tb.createTHead().insertRow(),b=tb.createTBody();hr.append(document.createElement('th'));
+ d.w.forEach((w,i)=>{const h=document.createElement('th');h.style.width=w+'px';h.textContent=d.map?.[cn(i)]||cn(i);hr.append(h)});
+ for(const[r,cells]of d.rows()){const tr=b.insertRow(),th=document.createElement('th');th.textContent=r;tr.append(th);let c=0;
+  for(const x of cells){const td=tr.insertCell(),sp=Math.min(x.span||1,d.w.length-c);if(sp>1)td.colSpan=sp;if(on&&inR(c,r,on))td.classList.add('on');
+   if(x.o){td.classList.add('in');let e;const lab=`${tab} ${d.map?.[cn(c)]||cn(c)}${r}`;
+    if(x.f==='pick'){e=document.createElement('select');for(const o of['',...x.opt])e.add(new Option(o,o));e.value=x.o[x.key]??'';e.onchange=()=>{x.o[x.key]=e.value;refresh()}}
+    else{e=document.createElement('input');e.type=x.f==='date'?'date':'text';if(/usd|pct|num/.test(x.f)){td.classList.add('n');e.inputMode='decimal'}e.value=show(x.o[x.key],x.f);
+     e.oninput=()=>{const t=e.value.trim();let v=t;if(/usd|pct|num/.test(x.f)){v=num(t);if(v!=null)v=Math.max(0,v)}if(x.f==='pct'&&v!=null)v=v/100;x.o[x.key]=v;refresh()};
+     e.onblur=()=>{e.value=show(x.o[x.key],x.f)};e.onkeydown=k=>{if(k.key==='Enter')e.blur()}}
+    e.id=`c-${d.gid}-${c}-${r}`;e.setAttribute('aria-label',lab);td.append(e)}
+   else if(x.fn){td.className+=' '+x.k;const u=()=>{const v=x.fn();td.textContent=x.f?x.f(v):v;if(/\bst\b/.test(x.k)){td.classList.remove('bad','good');const s=st(v);if(s)td.classList.add(s)}};u();live.push(u)}
+   else{td.textContent=x.t;if(x.k==='fake')td.style.background='var(--type)';else if(x.k)td.className+=' '+x.k;if(x.c)td.style.setProperty('--c',x.c)}
+   c+=sp}}
+ $('grid').replaceChildren(tb);
+ $('tabs').replaceChildren(...Object.keys(TABS).map(t=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.style.setProperty('--k',TABS[t].k);e.setAttribute('aria-current',t===tab);e.onclick=()=>{tab=t;look=true;all()};return e}));
+ const g=$('grid'),f=tb.querySelector('.on');g.scrollTop=0;g.scrollLeft=0;
+ if(f){const a=f.getBoundingClientRect(),z=g.getBoundingClientRect();g.scrollTop=Math.max(0,a.top-z.top-Math.min(90,z.height*.25));g.scrollLeft=Math.max(0,a.left-z.left-50);
+  const m=STEPS[step][6].match(/^([A-Z])(\d+)/),e=$(`c-${d.gid}-${m[1].charCodeAt(0)-65}-${m[2]}`);if(e){const q=e.getBoundingClientRect();if(q.right>z.right)g.scrollLeft+=q.right-z.right+16}}
+ const cur=$('tabs').querySelector('[aria-current=true]');$('tabs').scrollLeft=cur.offsetLeft-$('tabs').offsetLeft-40}
+function watch(){const s=STEPS[step];$('watch').hidden=!s[4].length;$('watch').style.display=s[4].length?'':'none';$('watch').replaceChildren(...s[4].map(k=>{const e=document.createElement('div'),b=document.createElement('strong');e.append(W[k][0],b);b.textContent=W[k][1]();return e}))}
+const sheetId=()=>store.get('mdw-link');
+function coach(){const s=STEPS[step];$('t').textContent=s[2];$('p').textContent=s[3];$('jump').value=step;$('bar').firstChild.style.width=(step+1)/STEPS.length*100+'%';
+ const q=$('say');q.style.display=s[5]?'':'none';const b=document.createElement('b');b.textContent=step===1?'Remember: ':'Ask: ';q.replaceChildren(b,s[5]);
+ $('pick').style.display=step===10?'':'none';if(step===10)$('pick').replaceChildren(...MOVES.map((m,i)=>{const e=document.createElement('button');e.type='button';e.textContent=m[0];e.setAttribute('aria-pressed',S.move===i);e.onclick=()=>{S.move=i;S.al[1]=[m[1],'Account owner','To do',''];store.set('mdw-data',S);draw();coach()};return e}));
+ const has=!!sheetId();$('real').style.display=has?'':'none';$('orig').style.display=has?'':'none';$('sum').textContent=has?'Change or remove your sheet link':'Have your own sheet? Connect it here';
+ if(has)$('real').href=`https://docs.google.com/spreadsheets/d/${sheetId()}/edit${has&&s[0]==='Action List'?'':`#gid=${TABS[s[0]].gid}&range=${s[6]}`}`;
+ $('real').textContent=has&&s[0]==='Action List'?'Open your sheet, then tap the Action List tab':'Open this spot in your sheet';
+ $('back').disabled=!step&&!look;$('next').textContent=look?'Back to the steps':step===STEPS.length-1?'Finish on the Dashboard':'Next';$('mode').textContent=look?'Back to the steps':'Look around';document.body.classList.toggle('look',look);watch()}
+function all(){coach();draw()}
+function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));look=false;tab=STEPS[step][0];store.set('mdw-step',step);all();$('body').scrollTop=0}
+STEPS.forEach((s,i)=>$('jump').add(new Option(`Step ${i+1} of ${STEPS.length}: ${s[2]}`,i)));
+$('jump').onchange=e=>go(+e.target.value);$('next').onclick=()=>look?go(step):step===STEPS.length-1?(look=true,tab='Dashboard',all()):go(step+1);$('back').onclick=()=>look?go(step):go(step-1);
+$('mode').onclick=()=>{if(look)go(step);else{look=true;all()}};
+$('reset').onclick=()=>{S=fresh();store.set('mdw-data',S);go(0)};
+$('save').onclick=()=>{const m=$('link').value.match(/\/spreadsheets\/d\/([\w-]{20,})/);if(m){store.set('mdw-link',m[1]);coach();$('msg').textContent='Saved. The link above now opens your sheet.'}else $('msg').textContent='That doesn’t look like a Google Sheet link. Copy it from the address bar.'};
+$('orig').onclick=()=>{store.set('mdw-link',null);$('link').value='';coach();$('msg').textContent='Link removed.'};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.id==='grid')return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+go(step);
+}</script></body></html>
